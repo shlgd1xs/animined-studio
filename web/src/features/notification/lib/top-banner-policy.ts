@@ -1,6 +1,6 @@
 import type { SystemNotification } from "@/services/api/server";
 
-const SESSION_BANNER_DISMISSED_KEY_PREFIX = "novanova:top-banner:session-dismissed:";
+const SESSION_BANNER_DISMISSED_KEY_PREFIX = "animind:top-banner:session-dismissed:";
 
 export type BannerCountdownParts = {
     days: string;

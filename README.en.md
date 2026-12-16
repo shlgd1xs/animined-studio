@@ -1,10 +1,10 @@
 <p align="right"><a href="README.md">简体中文</a> · <b>English</b></p>
 
 <p align="center">
-  <img src="logo/novanovastudio.png" width="112" alt="Novanova Studio Logo">
+  <img src="logo/animindstudio.png" width="112" alt="Animind Studio Logo">
 </p>
 
-<h1 align="center">Novanova Studio -> NanaiTV</h1>
+<h1 align="center">Animind Studio -> NanaiTV</h1>
 
 <p align="center">
   <strong>An Agent-Powered Open-Source Platform for AI Visual Creation, Infinite Canvas, and AI Drama Production</strong>
@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Spring%20Boot-3.5-brightgreen.svg" alt="Spring Boot 3.5">
   <img src="https://img.shields.io/badge/Next.js-16-black.svg" alt="Next.js 16">
   <img src="https://img.shields.io/badge/Docker-Compose-2496ED.svg" alt="Docker Compose">
-  <a href="https://github.com/swayingleaves/novanova-studio"><img src="https://img.shields.io/github/stars/swayingleaves/novanova-studio?style=social" alt="GitHub Stars"></a>
+  <a href="https://github.com/swayingleaves/animind-studio"><img src="https://img.shields.io/github/stars/swayingleaves/animind-studio?style=social" alt="GitHub Stars"></a>
 </p>
 
 <p align="center">
@@ -37,14 +37,14 @@
 > - Live Demo: [nanai.tv](https://nanai.tv/)
 
 <p align="center">
-  <img src="github_images/homepage2-compressed.webp" alt="Novanova Studio Workbench">
+  <img src="github_images/homepage2-compressed.webp" alt="Animind Studio Workbench">
 </p>
 
 ---
 
-## 🎯 Why Novanova Studio?
+## 🎯 Why Animind Studio?
 
-| Dimension | Typical AI Wrappers / Standalone Tools | Novanova Studio |
+| Dimension | Typical AI Wrappers / Standalone Tools | Animind Studio |
 | --- | --- | --- |
 | **Workspace** | Disconnected chat boxes and isolated forms | **Infinite Canvas + Agent Orchestration**: text, references, 3D staging, images, and videos share one persistent workspace |
 | **AI Drama / Scripts** | Manual prompt copying with inconsistent characters across shots | **End-to-End Studio**: novel parsing → script & story bible → cast/location design → storyboard & frame-linked video |
@@ -112,7 +112,7 @@
         <img src="github_images/sponsor/yyzs.png" alt="Compshare" width="220" />
       </td>
       <td align="left" width="67%">
-        <a href="https://www.compshare.cn/video-studio?ytag=GPU_YY_YX_git_novanova-studio">https://www.compshare.cn/video-studio?ytag=GPU_YY_YX_git_novanova-studio</a><br>
+        <a href="https://www.compshare.cn/video-studio?ytag=GPU_YY_YX_git_animind-studio">https://www.compshare.cn/video-studio?ytag=GPU_YY_YX_git_animind-studio</a><br>
         Compshare provides cost-effective H3 video generation (text-to-video, first/last-frame, and multi-reference) up to 30s and 4K, with API access, high concurrency, and free starter credits via the partner link.
       </td>
     </tr>
@@ -127,12 +127,12 @@
         视频生成1分钱一秒，我们准备了8000张GPU支撑服务：<br>
         768P 低至0.01元/秒，1080P 低至0.016元/秒。<br>
         支持直出30秒视频、API 兼容 OpenAI 协议、ComfyUI，比本地部署还便宜。<br>
-        🎁通过 <a href="https://metaso.cn/minimax-h3/?s=novanova-studio">novanova-studio专属链接注册</a>，即可领取赠送额度及专属优惠。
+        🎁通过 <a href="https://metaso.cn/minimax-h3/?s=animind-studio">animind-studio专属链接注册</a>，即可领取赠送额度及专属优惠。
       </td>
     </tr>
     <tr>
       <td align="center" width="33%">
-        <img src="logo/novanovastudio-108x108.png" alt="Novanova Studio" width="108" />
+        <img src="logo/animindstudio-108x108.png" alt="Animind Studio" width="108" />
       </td>
       <td align="left" width="67%">
         <a href="https://api.nanai.tv">https://api.nanai.tv</a><br>
@@ -236,8 +236,8 @@ flowchart LR
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/swayingleaves/novanova-studio.git
-cd novanova-studio
+git clone https://github.com/swayingleaves/animind-studio.git
+cd animind-studio
 
 # 2. Create .env and generate a strong APP_SECRET_KEY
 cp .env.example .env
@@ -311,12 +311,12 @@ Once running, open `http://127.0.0.1:5554` (update default admin credentials, `A
 
 ## ⭐ Star History
 
-If Novanova Studio helps your creative workflow or engineering project, please consider giving us a **Star**!
+If Animind Studio helps your creative workflow or engineering project, please consider giving us a **Star**!
 
-<a href="https://www.star-history.com/?repos=swayingleaves%2Fnovanova-studio&type=date&legend=top-left">
+<a href="https://www.star-history.com/?repos=swayingleaves%2Fanimind-studio&type=date&legend=top-left">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=swayingleaves/novanova-studio&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=swayingleaves/novanova-studio&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=swayingleaves/novanova-studio&type=date&legend=top-left" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=swayingleaves/animind-studio&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=swayingleaves/animind-studio&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=swayingleaves/animind-studio&type=date&legend=top-left" />
  </picture>
 </a>

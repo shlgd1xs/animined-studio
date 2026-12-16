@@ -22,16 +22,16 @@ const AGENT_CLIENTS: readonly { id: AgentClientId; label: string }[] = [
 ];
 
 function buildClientSnippet(client: AgentClientId, mcpUrl: string, isChinese: boolean): string {
-    const mcpJson = JSON.stringify({ mcpServers: { novanova: { type: "http", url: mcpUrl } } }, null, 2);
+    const mcpJson = JSON.stringify({ mcpServers: { animind: { type: "http", url: mcpUrl } } }, null, 2);
     switch (client) {
         case "codex":
             return isChinese
-                ? `请帮我接入 NovaNova Studio 远程 MCP 插件，让我可以通过对话生成图片和视频：\n\n1. 添加 MCP 服务：codex mcp add novanova --url ${mcpUrl}\n2. 首次调用工具时如提示登录，请在浏览器中完成 NovaNova 账号 OAuth 授权。`
-                : `Connect NovaNova Studio remote MCP so we can generate images and videos:\n\n1. Run: codex mcp add novanova --url ${mcpUrl}\n2. Complete the browser OAuth consent prompt on the first tool call.`;
+                ? `请帮我接入 Animind Studio 远程 MCP 插件，让我可以通过对话生成图片和视频：\n\n1. 添加 MCP 服务：codex mcp add animind --url ${mcpUrl}\n2. 首次调用工具时如提示登录，请在浏览器中完成 Animind 账号 OAuth 授权。`
+                : `Connect Animind Studio remote MCP so we can generate images and videos:\n\n1. Run: codex mcp add animind --url ${mcpUrl}\n2. Complete the browser OAuth consent prompt on the first tool call.`;
         case "claude-code":
             return isChinese
-                ? `请帮我连接 NovaNova Studio 远程 MCP 服务：\n\n1. 执行命令：claude mcp add --transport http novanova ${mcpUrl}\n2. 随后调用 list_models 并在弹出的浏览器窗口中授权 NovaNova 账号。`
-                : `Connect NovaNova Studio remote MCP:\n\n1. Run: claude mcp add --transport http novanova ${mcpUrl}\n2. Run list_models and finish OAuth authorization in your browser.`;
+                ? `请帮我连接 Animind Studio 远程 MCP 服务：\n\n1. 执行命令：claude mcp add --transport http animind ${mcpUrl}\n2. 随后调用 list_models 并在弹出的浏览器窗口中授权 Animind 账号。`
+                : `Connect Animind Studio remote MCP:\n\n1. Run: claude mcp add --transport http animind ${mcpUrl}\n2. Run list_models and finish OAuth authorization in your browser.`;
         case "cursor":
         case "antigravity":
             return isChinese
@@ -39,12 +39,12 @@ function buildClientSnippet(client: AgentClientId, mcpUrl: string, isChinese: bo
                 : `Add this remote MCP server to your ${client === "cursor" ? "Cursor (.cursor/mcp.json)" : "Antigravity MCP"} config and complete OAuth sign-in on first use:\n\n${mcpJson}`;
         case "workbuddy":
             return isChinese
-                ? `请帮我在 WorkBuddy 中接入 NovaNova Studio 远程 MCP 服务（方式一：左侧「连接器」→「自定义连接器」填入地址 ${mcpUrl}；方式二：将以下配置写入 ~/.workbuddy/mcp.json），首次调用工具时在浏览器完成 OAuth 2.1 授权即可开始创作：\n\n${mcpJson}`
-                : `Connect NovaNova Studio remote MCP in WorkBuddy (either via Connectors -> Custom Connector with URL ${mcpUrl}, or by adding this config to ~/.workbuddy/mcp.json) and complete OAuth 2.1 sign-in in your browser on first use:\n\n${mcpJson}`;
+                ? `请帮我在 WorkBuddy 中接入 Animind Studio 远程 MCP 服务（方式一：左侧「连接器」→「自定义连接器」填入地址 ${mcpUrl}；方式二：将以下配置写入 ~/.workbuddy/mcp.json），首次调用工具时在浏览器完成 OAuth 2.1 授权即可开始创作：\n\n${mcpJson}`
+                : `Connect Animind Studio remote MCP in WorkBuddy (either via Connectors -> Custom Connector with URL ${mcpUrl}, or by adding this config to ~/.workbuddy/mcp.json) and complete OAuth 2.1 sign-in in your browser on first use:\n\n${mcpJson}`;
         case "openclaw":
             return isChinese
-                ? `请为 OpenClaw 添加 NovaNova Studio 远程 MCP 工具源，并启用 OAuth 2.1 自动授权：\n\n${mcpJson}`
-                : `Register NovaNova Studio as a remote HTTP MCP tool source in OpenClaw:\n\n${mcpJson}`;
+                ? `请为 OpenClaw 添加 Animind Studio 远程 MCP 工具源，并启用 OAuth 2.1 自动授权：\n\n${mcpJson}`
+                : `Register Animind Studio as a remote HTTP MCP tool source in OpenClaw:\n\n${mcpJson}`;
         case "generic":
         default:
             return mcpJson;

@@ -82,7 +82,7 @@ const CANVAS_EDGE_DROPLET_LAYERS = [
 const CANVAS_PAN_ON_DRAG = [0, 1, 2];
 const CANVAS_SELECTION_KEY_CODES = ["Control", "Meta"];
 const CANVAS_PRO_OPTIONS = { hideAttribution: true };
-const CANVAS_MINIMAP_VISIBLE_STORAGE_KEY = "novanova:canvas:minimap_visible";
+const CANVAS_MINIMAP_VISIBLE_STORAGE_KEY = "animind:canvas:minimap_visible";
 // React Flow 以热区外缘作为线端；收回热区半径与外移距离后，线条落到节点边缘上。
 const CANVAS_CONNECTION_HANDLE_RADIUS = CANVAS_CONNECTION_RAIL_SIZE / 2 + CANVAS_CONNECTION_HANDLE_OFFSET;
 

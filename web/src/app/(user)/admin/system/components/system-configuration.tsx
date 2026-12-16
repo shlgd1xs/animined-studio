@@ -2289,7 +2289,7 @@ export const SystemConfiguration = forwardRef<SystemConfigurationHandle, { activ
                                                                 extra={translate(storage.provider === "localStorage" ? "appShell.localStorageDirectoryExtra" : "appShell.uploadKeyDirectoryImagesOrVideosDateFilename")}
                                                                 className={storage.provider === "localStorage" ? "mb-0 md:col-span-2" : "mb-0"}
                                                             >
-                                                                <Input value={storage.directory} placeholder="novanova-studio" disabled={isSaving} onChange={(event) => updateDraftObjectStorage(storage.id, { directory: event.target.value })} />
+                                                                <Input value={storage.directory} placeholder="animind-studio" disabled={isSaving} onChange={(event) => updateDraftObjectStorage(storage.id, { directory: event.target.value })} />
                                                             </Form.Item>
                                                             {storage.provider === "localStorage" ? null : (
                                                                 <>
@@ -2680,7 +2680,7 @@ export const SystemConfiguration = forwardRef<SystemConfigurationHandle, { activ
                                                 <Input
                                                     maxLength={1024}
                                                     allowClear
-                                                    placeholder="https://example.com/downloads/novanova-studio-setup.exe"
+                                                    placeholder="https://example.com/downloads/animind-studio-setup.exe"
                                                     value={draftClientDownload.windowsUrl || ""}
                                                     disabled={isSaving}
                                                     onChange={(event) => setDraftClientDownload((current) => ({ ...current, windowsUrl: event.target.value || null }))}
@@ -2863,7 +2863,7 @@ export const SystemConfiguration = forwardRef<SystemConfigurationHandle, { activ
                                                 <Input
                                                     maxLength={1024}
                                                     allowClear
-                                                    placeholder="https://github.com/Swayingleaves/novanova-studio"
+                                                    placeholder="https://github.com/Swayingleaves/animind-studio"
                                                     value={draftHeaderFooter.githubUrl || ""}
                                                     disabled={isSaving}
                                                     onChange={(event) =>
@@ -5165,5 +5165,5 @@ function formatTimestamp(value: string) {
 }
 
 function isDefaultObjectStoragePlaceholder(storage: ObjectStorageConfig | undefined) {
-    return storage?.id === "default" && storage.name === "默认对象存储" && storage.directory === "novanova-studio" && !storage.accessKey && !storage.secretKey && !storage.bucket && !storage.region && !storage.endpoint && !storage.publicBaseUrl;
+    return storage?.id === "default" && storage.name === "默认对象存储" && storage.directory === "animind-studio" && !storage.accessKey && !storage.secretKey && !storage.bucket && !storage.region && !storage.endpoint && !storage.publicBaseUrl;
 }

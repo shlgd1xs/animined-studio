@@ -100,7 +100,7 @@ export default function ScriptWorkspacePage() {
         minWidth: 200,
         maxWidth: 420,
         minMainWidth: 740,
-        storageKey: "novanova:script-directory-width",
+        storageKey: "animind:script-directory-width",
     });
     const {
         width: assistantWidth,
@@ -115,7 +115,7 @@ export default function ScriptWorkspacePage() {
         minWidth: 320,
         maxWidth: 720,
         minMainWidth: directoryWidth + 420,
-        storageKey: "novanova:script-nana-width",
+        storageKey: "animind:script-nana-width",
     });
 
     useEffect(() => {

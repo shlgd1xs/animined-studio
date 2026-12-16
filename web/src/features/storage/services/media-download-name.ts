@@ -5,13 +5,13 @@ export type DownloadableMediaKind = "img" | "video" | "audio";
 /** 将品牌名称规范化为安全的文件名前缀（全小写、去空白并替换非法文件名字符）。 */
 export function resolveMediaDownloadPrefix(brandName?: string | null): string {
     const raw = (brandName ?? useSiteSettingsStore.getState().settings.brandName ?? "").trim();
-    if (!raw) return "novanovastudio";
+    if (!raw) return "animindstudio";
     const normalized = raw
         .toLowerCase()
         .replace(/\s+/g, "")
         .replace(/[\\/:*?"<>|]+/g, "-")
         .replace(/^-+|-+$/g, "");
-    return normalized || "novanovastudio";
+    return normalized || "animindstudio";
 }
 
 export function createMediaDownloadFileName(

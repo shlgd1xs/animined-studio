@@ -32,7 +32,7 @@ export type ShotImageLastUsedSettings = {
 };
 
 const storage = localforage.createInstance({
-    name: "novanova-studio",
+    name: "animind-studio",
     storeName: "comic_drama_shot_generation_settings",
 });
 

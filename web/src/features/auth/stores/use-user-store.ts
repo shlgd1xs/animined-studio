@@ -7,7 +7,7 @@ import { authenticationPath } from "@/features/auth/lib/authentication-path";
 import { clearSessionDismissedAnnouncements } from "@/features/notification/lib/announcement-popup-policy";
 import { parseSpacePath } from "@/features/team/space-path";
 
-const USER_SESSION_KEY = "novanova:user_session:v1";
+const USER_SESSION_KEY = "animind:user_session:v1";
 
 export type ServerUserRole = "user" | "admin";
 

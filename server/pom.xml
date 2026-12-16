@@ -11,11 +11,11 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.novanovastudio</groupId>
+    <groupId>com.animindstudio</groupId>
     <artifactId>server</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>novanova-studio-server</name>
-    <description>Novanova Studio Java服务端</description>
+    <name>animind-studio-server</name>
+    <description>Animind Studio Java服务端</description>
 
     <properties>
         <java.version>21</java.version>

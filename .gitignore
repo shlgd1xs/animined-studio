@@ -36,8 +36,8 @@ volume/
 .diff-*.txt
 /artifacts/
 /web/public/manifest.webmanifest
-/web/public/novanova-sw.js
-/web/public/novanova-offline.html
+/web/public/animind-sw.js
+/web/public/animind-offline.html
 /web/public/icons/lobe/
 /web/public/ecommerce/runtime/
 /web/src/features/settings/components/lobe-icons-manifest.generated.ts

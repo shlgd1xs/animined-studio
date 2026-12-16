@@ -329,7 +329,7 @@ function isRecommendationAlreadyCompleted(
 function readAppliedWriteIds(projectId: string): string[] {
     if (typeof window === "undefined" || !projectId) return [];
     try {
-        const raw = window.localStorage.getItem(`novanova:script-applied-writes:${projectId}`);
+        const raw = window.localStorage.getItem(`animind:script-applied-writes:${projectId}`);
         const parsed = raw ? JSON.parse(raw) : [];
         return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === "string") : [];
     } catch {
@@ -340,7 +340,7 @@ function readAppliedWriteIds(projectId: string): string[] {
 function persistAppliedWriteIds(projectId: string, ids: string[]) {
     if (typeof window === "undefined" || !projectId) return;
     try {
-        window.localStorage.setItem(`novanova:script-applied-writes:${projectId}`, JSON.stringify(ids.slice(-50)));
+        window.localStorage.setItem(`animind:script-applied-writes:${projectId}`, JSON.stringify(ids.slice(-50)));
     } catch {
         // 忽略存储异常
     }

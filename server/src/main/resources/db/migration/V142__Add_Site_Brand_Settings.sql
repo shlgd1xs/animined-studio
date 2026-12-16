@@ -1,5 +1,5 @@
 ALTER TABLE platform_site_settings
-    ADD COLUMN IF NOT EXISTS brand_name VARCHAR(100) NOT NULL DEFAULT 'Novanova Studio',
+    ADD COLUMN IF NOT EXISTS brand_name VARCHAR(100) NOT NULL DEFAULT 'Animind Studio',
     ADD COLUMN IF NOT EXISTS brand_logo_url VARCHAR(1024),
     ADD COLUMN IF NOT EXISTS brand_introduction VARCHAR(300);
 

@@ -1,17 +1,17 @@
 {
-  "name": "novanova",
+  "name": "animind",
   "owner": {
-    "name": "NovaNova Studio"
+    "name": "Animind Studio"
   },
   "metadata": {
-    "description": "NovaNova Studio AI image and video creation plugins for coding agents.",
+    "description": "Animind Studio AI image and video creation plugins for coding agents.",
     "version": "1.0.0"
   },
   "plugins": [
     {
-      "name": "novanova",
-      "source": "./plugins/novanova",
-      "description": "Generate images, videos, and multi-shot creative assets via NovaNova Studio remote MCP.",
+      "name": "animind",
+      "source": "./plugins/animind",
+      "description": "Generate images, videos, and multi-shot creative assets via Animind Studio remote MCP.",
       "version": "1.0.0"
     }
   ]

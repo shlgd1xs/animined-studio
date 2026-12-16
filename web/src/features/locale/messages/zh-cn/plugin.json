@@ -1,5 +1,5 @@
 {
-  "heroTitle": "NovaNova Plugin，让你的 Agent 开始创作",
+  "heroTitle": "Animind Plugin，让你的 Agent 开始创作",
   "heroSubtitle": "通过标准远程 MCP + OAuth 2.1 协议，让 Codex、Claude Code、Cursor、Antigravity、WorkBuddy 与 OpenClaw 直接调用你的账号生成图像和视频。",
   "endpointLabel": "MCP 服务地址",
   "copyEndpoint": "复制地址",
@@ -14,7 +14,7 @@
   "creditBalance": "可用积分",
   "authMethodTitle": "授权机制",
   "authMethodValue": "OAuth 2.1 (PKCE + 动态客户端注册)",
-  "capabilitiesHeading": "看看 NovaNova Plugin 能做什么",
+  "capabilitiesHeading": "看看 Animind Plugin 能做什么",
   "capModelsTitle": "全模型调用生成",
   "capModelsDesc": "自动发现平台已启用的生图与生视频模型、分辨率档位及计费约束，支持文生图、图生图、文生视频与首尾帧。",
   "capAssetsTitle": "参考图与资产联动",
@@ -23,7 +23,7 @@
   "capSyncDesc": "内置短轮询等待结果并自动记录至云端任务列表与积分流水（来源标记为 mcpPlugin），回到画布可继续精修。",
   "examplesHeading": "示例对话提示词",
   "exampleOneTitle": "创意商品广告短片",
-  "exampleOnePrompt": "用 NovaNova 先为我的极简蓝牙耳机生成一张赛博蓝调棚拍主图，再基于这张图生成一段 5 秒缓慢环绕运镜的产品宣传视频。",
+  "exampleOnePrompt": "用 Animind 先为我的极简蓝牙耳机生成一张赛博蓝调棚拍主图，再基于这张图生成一段 5 秒缓慢环绕运镜的产品宣传视频。",
   "exampleTwoTitle": "角色一致性多镜头分镜",
-  "exampleTwoPrompt": "先查询 NovaNova 角色参考图库，选一个古风女侠角色，帮我生成雨夜竹林站立和拔剑特写两个连贯镜头，最后给出完整视频。"
+  "exampleTwoPrompt": "先查询 Animind 角色参考图库，选一个古风女侠角色，帮我生成雨夜竹林站立和拔剑特写两个连贯镜头，最后给出完整视频。"
 }

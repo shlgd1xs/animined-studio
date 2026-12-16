@@ -1,7 +1,7 @@
 import localforage from "localforage";
 
 const coverStore = localforage.createInstance({
-    name: "novanova-studio",
+    name: "animind-studio",
     storeName: "skill_covers",
 });
 

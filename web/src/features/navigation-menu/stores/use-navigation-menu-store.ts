@@ -8,7 +8,7 @@ import {
     type NavigationMenuConfigInput,
 } from "@/services/api/navigation-menu";
 
-const NAVIGATION_MENU_CACHE_KEY = "novanova:navigation-menu-configs";
+const NAVIGATION_MENU_CACHE_KEY = "animind:navigation-menu-configs";
 const MAX_REFRESH_RETRY_ATTEMPTS = 5;
 const REFRESH_RETRY_DELAY_MS = 1500;
 

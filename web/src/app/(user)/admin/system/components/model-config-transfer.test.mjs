@@ -77,7 +77,7 @@ test("视频配置导出后可以完整导入", () => {
     const json = buildCustomModelTransferJson(videoConfig());
     const parsed = JSON.parse(json);
 
-    assert.equal(parsed.kind, "novanova-custom-model");
+    assert.equal(parsed.kind, "animind-custom-model");
     assert.equal(parsed.channelId, undefined);
     assert.equal(parsed.modelName, undefined);
     assert.equal(parsed.enabled, undefined);

@@ -12,7 +12,7 @@ import { FantasticShow } from "@/features/shared-work/components/fantastic-show"
 import { useSiteSettingsStore } from "@/features/site-settings/stores/use-site-settings-store";
 import { useSpaceBrand } from "@/features/team/use-space-brand";
 
-const nanaFont = { fontFamily: '"Nana Fredoka", "Novanova Bricolage", sans-serif' } as const;
+const nanaFont = { fontFamily: '"Nana Fredoka", "Animind Bricolage", sans-serif' } as const;
 
 function renderGreeting(text: string) {
     const start = text.toLowerCase().indexOf("nana");

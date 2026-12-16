@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS platform_site_settings (
     credit_store_url VARCHAR(1024),
     github_url VARCHAR(1024),
     icp_record_number VARCHAR(128),
-    footer_brand_text VARCHAR(200) NOT NULL DEFAULT 'Novanova Studio',
+    footer_brand_text VARCHAR(200) NOT NULL DEFAULT 'Animind Studio',
     footer_copyright_text VARCHAR(200) NOT NULL DEFAULT '© 2026 All rights reserved',
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -21,5 +21,5 @@ COMMENT ON COLUMN platform_site_settings.created_at IS '创建时间';
 COMMENT ON COLUMN platform_site_settings.updated_at IS '更新时间';
 
 INSERT INTO platform_site_settings(id, credit_store_url, github_url, icp_record_number, footer_brand_text, footer_copyright_text)
-VALUES (1, NULL, 'https://github.com/Swayingleaves/novanova-studio', NULL, 'Novanova Studio', '© 2026 All rights reserved')
+VALUES (1, NULL, 'https://github.com/Swayingleaves/animind-studio', NULL, 'Animind Studio', '© 2026 All rights reserved')
 ON CONFLICT (id) DO NOTHING;

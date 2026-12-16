@@ -38,7 +38,7 @@ import type { ModelSuccessRateStats } from "@/services/api/server";
 import { MODEL_ICON_MONOCHROME_KEYS, isMonochromeModelIcon, resolveModelIcon, resolveModelIconByKey } from "./model-icon";
 
 const MODEL_PICKER_OPEN_EVENT = "model-picker-open";
-const MODEL_PICKER_GROUP_BY_STORAGE_KEY = "novanova:model-picker-group-by";
+const MODEL_PICKER_GROUP_BY_STORAGE_KEY = "animind:model-picker-group-by";
 
 function readSavedGroupMode(): ModelPickerGroupMode {
     if (typeof window === "undefined") return "channel";

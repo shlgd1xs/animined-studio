@@ -11,7 +11,7 @@ import type { ServerModelConfig } from "@/services/api/server";
 import { countCustomGroupFields } from "./model-config-copy";
 
 /** 导出 JSON 的标识，导入时用于识别格式；手工粘贴的裸配置可以不带。 */
-export const CUSTOM_MODEL_TRANSFER_KIND = "novanova-custom-model";
+export const CUSTOM_MODEL_TRANSFER_KIND = "animind-custom-model";
 /** 导出 JSON 的版本号，结构变化时递增。 */
 export const CUSTOM_MODEL_TRANSFER_VERSION = 1;
 

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import localforage from "localforage";
 
 const imageStore = localforage.createInstance({
-    name: "novanova-studio",
+    name: "animind-studio",
     storeName: "notification_images",
 });
 

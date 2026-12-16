@@ -2,7 +2,7 @@
 
 import { useUserStore } from "@/features/auth/stores/use-user-store";
 
-const STORAGE_KEY = "novanova.ai-watermark";
+const STORAGE_KEY = "animind.ai-watermark";
 
 export type WatermarkSettings = {
     /** 导出图片时去掉 “AI生成” 水印 */

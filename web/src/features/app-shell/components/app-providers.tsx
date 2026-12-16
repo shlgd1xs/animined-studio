@@ -70,8 +70,8 @@ export function AppProviders({
         dayjs.locale(locale);
         synchronizeDocumentBrand(brand, pathname, {
             description: platformBrand.introduction || websiteMessages[locale].website.description,
-            editionsTitle: websiteMessages[locale].editions.compareEditionsNovanovaStudio,
-            editionsDescription: websiteMessages[locale].editions.compareEnterpriseFeaturesAcrossNovanovaStudioEditions,
+            editionsTitle: websiteMessages[locale].editions.compareEditionsAnimindStudio,
+            editionsDescription: websiteMessages[locale].editions.compareEnterpriseFeaturesAcrossAnimindStudioEditions,
         }, platformBrand);
     }, [brand, locale, pathname, platformBrand]);
 

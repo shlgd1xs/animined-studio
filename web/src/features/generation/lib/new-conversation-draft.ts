@@ -13,7 +13,7 @@ export type NewConversationDraft = {
 };
 
 const draftStorage = localforage.createInstance({
-    name: "novanova-studio",
+    name: "animind-studio",
     storeName: "new_conversation_drafts",
 });
 

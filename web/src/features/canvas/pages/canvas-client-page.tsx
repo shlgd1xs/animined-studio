@@ -486,7 +486,7 @@ function CanvasWorkspacePage() {
     const [edgeFlowEnabled, setEdgeFlowEnabled] = useState(() => {
         if (typeof window === "undefined") return false;
         try {
-            return window.localStorage.getItem("novanova:canvas:edge_flow_enabled") === "1";
+            return window.localStorage.getItem("animind:canvas:edge_flow_enabled") === "1";
         } catch {
             return false;
         }
@@ -495,7 +495,7 @@ function CanvasWorkspacePage() {
         setEdgeFlowEnabled((current) => {
             const next = !current;
             try {
-                window.localStorage.setItem("novanova:canvas:edge_flow_enabled", next ? "1" : "0");
+                window.localStorage.setItem("animind:canvas:edge_flow_enabled", next ? "1" : "0");
             } catch {
                 // 忽略本地存储异常
             }

@@ -142,7 +142,7 @@ java -version
 mvn -f server/pom.xml spring-boot:run
 ```
 
-需要断点调试时，在 IDE 中以 Debug 模式运行 `com.novanovastudio.NovanovaStudioServerApplication`，并将工作目录设置为项目根目录。Spring Boot DevTools 会在编译后的类发生变化时自动重启服务。
+需要断点调试时，在 IDE 中以 Debug 模式运行 `com.animindstudio.AnimindStudioServerApplication`，并将工作目录设置为项目根目录。Spring Boot DevTools 会在编译后的类发生变化时自动重启服务。
 
 ## 6. 启动和调试前端
 

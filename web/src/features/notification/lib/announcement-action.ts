@@ -1,7 +1,7 @@
 import { useConfigStore, type ModelCapability } from "@/features/settings/stores/use-config-store";
 import type { SystemNotification } from "@/services/api/server";
 
-const PENDING_TARGET_MODEL_STORAGE_KEY = "novanova:announcement:pending-target-model";
+const PENDING_TARGET_MODEL_STORAGE_KEY = "animind:announcement:pending-target-model";
 
 export type AnnouncementTargetPageOption = {
     value: string;

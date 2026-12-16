@@ -1793,7 +1793,7 @@ const PromptEditor = forwardRef<PromptEditorHandle, PromptEditorProps>(function 
     }, [hoveredChip?.label, prompt, promptModalOpen]);
     const [fontSize, setFontSize] = useState(() => {
         if (typeof window === "undefined") return 14;
-        const stored = Number(window.localStorage.getItem("novanova:canvas_prompt_font_size"));
+        const stored = Number(window.localStorage.getItem("animind:canvas_prompt_font_size"));
         return Number.isFinite(stored) && stored >= 12 && stored <= 28 ? stored : 14;
     });
 
@@ -1801,7 +1801,7 @@ const PromptEditor = forwardRef<PromptEditorHandle, PromptEditorProps>(function 
         setFontSize((current) => {
             const next = Math.max(12, Math.min(28, current + delta));
             try {
-                window.localStorage.setItem("novanova:canvas_prompt_font_size", String(next));
+                window.localStorage.setItem("animind:canvas_prompt_font_size", String(next));
             } catch {
                 // 忽略本地存储异常
             }

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "animind": {
+      "type": "http",
+      "url": "https://your-animind-domain.example/mcp"
+    }
+  }
+}

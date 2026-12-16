@@ -10,7 +10,7 @@ export const IMAGE_LIST_THUMBNAIL_EDGE = 160;
 export const IMAGE_CARD_COVER_EDGE = 1440;
 
 const thumbnailStore = localforage.createInstance({
-    name: "novanova-studio",
+    name: "animind-studio",
     storeName: "image_list_thumbnails",
 });
 

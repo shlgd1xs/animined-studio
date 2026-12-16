@@ -12,7 +12,7 @@ test("normalizeSiteSettings 保留管理员清空的页脚文案且规范化空�
             brandName: "  NanAI Studio  ",
             brandLogoUrl: "  /api/v1/media/logo.png  ",
             brandIntroduction: "  AI 视觉创作平台  ",
-            githubUrl: "  https://github.com/Swayingleaves/novanova-studio  ",
+            githubUrl: "  https://github.com/Swayingleaves/animind-studio  ",
             icpRecordNumber: "  京ICP备2025118934号 ",
             footerBrandText: "",
             footerCopyrightText: "  ",
@@ -35,7 +35,7 @@ test("normalizeSiteSettings 保留管理员清空的页脚文案且规范化空�
             brandName: "NanAI Studio",
             brandLogoUrl: "/api/v1/media/logo.png",
             brandIntroduction: "AI 视觉创作平台",
-            githubUrl: "https://github.com/Swayingleaves/novanova-studio",
+            githubUrl: "https://github.com/Swayingleaves/animind-studio",
             icpRecordNumber: "京ICP备2025118934号",
             footerBrandText: "",
             footerCopyrightText: "",
@@ -64,7 +64,7 @@ test("normalizeFooterLinkGroups 过滤空标题分组和空名称条目", () => 
                 title: " 联系方式 ",
                 items: [
                     { label: "   ", url: "https://example.com", iconUrl: null, qrCodeUrl: null },
-                    { label: " 商务邮箱 ", url: " mailto:hi@novanova.studio ", iconUrl: "", qrCodeUrl: "" },
+                    { label: " 商务邮箱 ", url: " mailto:hi@animind.studio ", iconUrl: "", qrCodeUrl: "" },
                 ],
             },
         ]),
@@ -74,7 +74,7 @@ test("normalizeFooterLinkGroups 过滤空标题分组和空名称条目", () => 
                 items: [
                     {
                         label: "商务邮箱",
-                        url: "mailto:hi@novanova.studio",
+                        url: "mailto:hi@animind.studio",
                         iconUrl: null,
                         qrCodeUrl: null,
                     },

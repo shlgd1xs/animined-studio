@@ -26,7 +26,7 @@ OAuth2 第三方登录（Google、linux.do、抖音、微信）的启用状态�
 
 首次部署写入 `google`、`linuxDo`、`douyin`、`wechat` 四行空配置。密钥使用 `SensitiveDataCrypto`（`APP_SECRET_KEY`）加密，管理接口只对管理员返回明文用于回填；保存时密钥留空表示清空已保存的密钥。保存成功后立即刷新内存缓存，登录流程按 `registrationId` 实时构建 Spring Security 客户端注册信息，不需要重启服务。
 
-管理接口为 `/api/v1/config/oauth/listOAuthProviders`、`updateOAuthProvider`；登录入口仍为 `/api/v1/auth/oauth/listProviders`、`/api/v1/auth/oauth/authorize/{registrationId}`。抖音与微信渠道首次登录未返回邮箱时，会通过 `/api/v1/auth/oauth/getPendingBinding`、`/api/v1/auth/oauth/sendBindingEmailCode`、`/api/v1/auth/oauth/completeEmailBinding` 引导用户验证并绑定邮箱。原 `.env` 的 `OAUTH2_*`、`application.yml` 的 `oauth2` 与 `NovanovaProperties.OAuth2` 已删除。
+管理接口为 `/api/v1/config/oauth/listOAuthProviders`、`updateOAuthProvider`；登录入口仍为 `/api/v1/auth/oauth/listProviders`、`/api/v1/auth/oauth/authorize/{registrationId}`。抖音与微信渠道首次登录未返回邮箱时，会通过 `/api/v1/auth/oauth/getPendingBinding`、`/api/v1/auth/oauth/sendBindingEmailCode`、`/api/v1/auth/oauth/completeEmailBinding` 引导用户验证并绑定邮箱。原 `.env` 的 `OAUTH2_*`、`application.yml` 的 `oauth2` 与 `AnimindProperties.OAuth2` 已删除。
 
 ## 平台标准 OAuth2 自定义登录渠道（企业版 V84 / 社区版 V85）
 
@@ -1022,7 +1022,7 @@ V51 新增逐集正文批量生成，复用全书改编的任务、工作流快�
 
 画布、资产、媒体、生成记录、剧本及子表、小说改编、Agent会话、计划、队列请求、后台任务及用户业务配置增加 `team_id`。数据库启用并强制执行行级安全策略（Row Level Security，RLS），关联触发器检查跨空间外键引用；创作数据仍由既有用户归属校验保持成员私有。平台授权资源只读开放，继承内容只从一个明确空间读取，独立空内容保持为空。
 
-R2DBC连接在每次借出时切换至无登录、无RLS绕过权限的 `novanova_pro_runtime` 角色，并覆盖团队、钱包、系统扫描和管理员筛选参数。迁移账户需要创建及授予此角色的权限。后台扫描可以跨团队读取，执行前从任务记录恢复用户与空间并撤销扫描权限。AI及视频合成任务保存创建时的OSS标识，AI任务额外记录模型提供方；修改默认配置不改变原任务归属。
+R2DBC连接在每次借出时切换至无登录、无RLS绕过权限的 `animind_pro_runtime` 角色，并覆盖团队、钱包、系统扫描和管理员筛选参数。迁移账户需要创建及授予此角色的权限。后台扫描可以跨团队读取，执行前从任务记录恢复用户与空间并撤销扫描权限。AI及视频合成任务保存创建时的OSS标识，AI任务额外记录模型提供方；修改默认配置不改变原任务归属。
 
 存储费用以十亿字节为1GB，上海时区自然月实际秒数折算，扣除团队禁用时间后按用户、空间和收费方汇总，四舍五入为6位小数。V60起停止产生及补出新月费账单，仅保留已有账单支付。余额不足时整单保留欠费及余额，补款后定时按旧账单优先重试；欠费空间禁止新增上传和产生文件的任务。对象删除失败保留台账及错误，确认成功后停止计量。文件公开链接保持原行为。
 
@@ -1191,7 +1191,7 @@ V61 按空间、用户、原配置和对象键精确关联已有媒体及原文�
 | --- | --- |
 | `platform_model_stats_settings` | 单行表，`id` 固定为 1；`success_rate_window_days`（整型，默认 `3`，范围 `1~365`，控制前端模型选择器展示最近多少天的调用成功率）、`created_at`/`updated_at` |
 
-后台入口为「配置与用户偏好 · 模型成功率设置」。平台管理员读取走 `GET /api/v1/admin/platform/getModelStatsSettings`，保存走 `POST /api/v1/admin/platform/saveModelStatsSettings`（仅平台空间的全局管理员可修改）。各模型的成功/失败调用计数按自然日存储在 Redis Hash（`novanova:ai:model:stats:daily:{yyyy-MM-dd}`，TTL 366 天），服务端按配置天数聚合后随 `GET /api/v1/ai/model/listModels` 和 `GET /api/v1/config/model/listModelConfigs` 返回。
+后台入口为「配置与用户偏好 · 模型成功率设置」。平台管理员读取走 `GET /api/v1/admin/platform/getModelStatsSettings`，保存走 `POST /api/v1/admin/platform/saveModelStatsSettings`（仅平台空间的全局管理员可修改）。各模型的成功/失败调用计数按自然日存储在 Redis Hash（`animind:ai:model:stats:daily:{yyyy-MM-dd}`，TTL 366 天），服务端按配置天数聚合后随 `GET /api/v1/ai/model/listModels` 和 `GET /api/v1/config/model/listModelConfigs` 返回。
 
 ## 平台导航菜单外观扩展字段（V108 / 社区版 V109）
 
@@ -1291,7 +1291,7 @@ V61 按空间、用户、原配置和对象键精确关联已有媒体及原文�
 
 | 表 | 关键字段及约束 |
 | --- | --- |
-| `platform_site_settings` | 单行表，`id` 固定为 1；`credit_store_url`（最长 1024，发卡网站地址，留空时购买积分页面不显示外部购买入口）、`brand_name`（最长 100，非空，平台品牌名称，默认 `Novanova Studio`）、`brand_logo_url`（最长 1024，平台品牌图标地址，支持站内路径或 `http(s)`，留空时使用默认图标）、`brand_introduction`（最长 300，平台品牌简介/副标题，留空时使用默认文案）、`github_url`（最长 1024，页头 GitHub 仓库地址，留空时不显示入口，默认 `https://github.com/Swayingleaves/novanova-studio`）、`icp_record_number`（最长 128，页脚 ICP 备案号，留空时不显示备案链接）、`footer_brand_text`（最长 200，非空，页脚左侧品牌文案，默认 `Novanova Studio`）、`footer_copyright_text`（最长 200，非空，页脚右侧版权文案，默认 `© 2026 All rights reserved`）、`footer_link_groups`（`JSONB NOT NULL DEFAULT '[]'::jsonb`，页脚自定义链接分组 JSON 数组，含分组标题与条目列表，支持链接、图标与二维码弹窗）、`created_at`/`updated_at` |
+| `platform_site_settings` | 单行表，`id` 固定为 1；`credit_store_url`（最长 1024，发卡网站地址，留空时购买积分页面不显示外部购买入口）、`brand_name`（最长 100，非空，平台品牌名称，默认 `Animind Studio`）、`brand_logo_url`（最长 1024，平台品牌图标地址，支持站内路径或 `http(s)`，留空时使用默认图标）、`brand_introduction`（最长 300，平台品牌简介/副标题，留空时使用默认文案）、`github_url`（最长 1024，页头 GitHub 仓库地址，留空时不显示入口，默认 `https://github.com/Swayingleaves/animind-studio`）、`icp_record_number`（最长 128，页脚 ICP 备案号，留空时不显示备案链接）、`footer_brand_text`（最长 200，非空，页脚左侧品牌文案，默认 `Animind Studio`）、`footer_copyright_text`（最长 200，非空，页脚右侧版权文案，默认 `© 2026 All rights reserved`）、`footer_link_groups`（`JSONB NOT NULL DEFAULT '[]'::jsonb`，页脚自定义链接分组 JSON 数组，含分组标题与条目列表，支持链接、图标与二维码弹窗）、`created_at`/`updated_at` |
 
 后台入口为「配置与用户偏好 · 发卡网配置」和「配置与用户偏好 · 站点品牌与页头页尾」。公开读取走 `GET /api/v1/platform/getSiteSettings`，未登录及全部团队空间均可读取；平台管理员保存分别走 `POST /api/v1/admin/platform/saveCreditStoreSettings` 与 `POST /api/v1/admin/platform/saveHeaderFooterSettings`，仅平台空间的全局管理员可修改。这些配置不再通过前端 `NEXT_PUBLIC_*` 环境变量注入。
 

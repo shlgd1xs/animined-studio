@@ -6,12 +6,12 @@ import { getSiteSettings, type FooterLinkGroup, type FooterLinkItem, type SiteSe
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     creditStoreUrl: null,
-    brandName: "Novanova Studio",
+    brandName: "Animind Studio",
     brandLogoUrl: null,
     brandIntroduction: "",
     githubUrl: null,
     icpRecordNumber: null,
-    footerBrandText: "Novanova Studio",
+    footerBrandText: "Animind Studio",
     footerCopyrightText: "© 2026 All rights reserved",
     footerLinkGroups: [],
 };

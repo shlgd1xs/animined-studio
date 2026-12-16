@@ -1,33 +1,33 @@
-# NovaNova Studio Agent Plugin
+# Animind Studio Agent Plugin
 
-Let AI agents (Codex, Claude Code, Cursor, Antigravity, WorkBuddy, OpenClaw) generate images and videos directly with your NovaNova Studio account via Remote Streamable HTTP MCP + OAuth 2.1.
+Let AI agents (Codex, Claude Code, Cursor, Antigravity, WorkBuddy, OpenClaw) generate images and videos directly with your Animind Studio account via Remote Streamable HTTP MCP + OAuth 2.1.
 
 ## Quick Setup
 
-> Replace `https://your-novanova-domain.example/mcp` in `.mcp.json` (or your client's MCP config) with your deployed NovaNova Studio origin before publishing this directory as a Git repository.
+> Replace `https://your-animind-domain.example/mcp` in `.mcp.json` (or your client's MCP config) with your deployed Animind Studio origin before publishing this directory as a Git repository.
 
 ### Codex
 ```bash
 codex plugin marketplace add <your-git-repo-url> --ref main
-codex plugin add novanova@novanova
+codex plugin add animind@animind
 ```
 
 ### Claude Code
 ```text
 /plugin marketplace add <your-git-repo-url>
-/plugin install novanova@novanova
+/plugin install animind@animind
 ```
 
 ### WorkBuddy
 In WorkBuddy, choose either option:
-1. **UI Custom Connector**: Open **连接器 (Connectors) → 自定义连接器 (Custom Connector)** and enter your remote MCP URL `https://your-novanova-domain.example/mcp`.
+1. **UI Custom Connector**: Open **连接器 (Connectors) → 自定义连接器 (Custom Connector)** and enter your remote MCP URL `https://your-animind-domain.example/mcp`.
 2. **Config file (`~/.workbuddy/mcp.json`)**:
 ```json
 {
   "mcpServers": {
-    "novanova": {
+    "animind": {
       "type": "http",
-      "url": "https://your-novanova-domain.example/mcp"
+      "url": "https://your-animind-domain.example/mcp"
     }
   }
 }
@@ -39,16 +39,16 @@ Add the remote HTTP MCP server in your client settings:
 ```json
 {
   "mcpServers": {
-    "novanova": {
+    "animind": {
       "type": "http",
-      "url": "https://your-novanova-domain.example/mcp"
+      "url": "https://your-animind-domain.example/mcp"
     }
   }
 }
 ```
 
 ## Authentication
-On first tool call, your client will automatically discover `/.well-known/oauth-protected-resource`, register a PKCE OAuth client, and open your browser to authorize access with your NovaNova Studio account.
+On first tool call, your client will automatically discover `/.well-known/oauth-protected-resource`, register a PKCE OAuth client, and open your browser to authorize access with your Animind Studio account.
 
 ## Included Tools
 - `list_models` — List enabled image & video models, pricing, and constraints

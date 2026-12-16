@@ -18,11 +18,11 @@ import { resolvePlatformBrand } from "@/features/team/space-brand";
 export async function generateMetadata(): Promise<Metadata> {
     const [locale, siteSettings] = await Promise.all([getWebsiteLocale(), getServerSiteSettings()]);
     const resolvedBrand = resolvePlatformBrand(siteSettings);
-    const editionsPage = (await headers()).get("x-novanova-pathname") === "/editions";
+    const editionsPage = (await headers()).get("x-animind-pathname") === "/editions";
     return {
-        title: editionsPage ? websiteMessages[locale].editions.compareEditionsNovanovaStudio : resolvedBrand.name,
+        title: editionsPage ? websiteMessages[locale].editions.compareEditionsAnimindStudio : resolvedBrand.name,
         description: editionsPage
-            ? websiteMessages[locale].editions.compareEnterpriseFeaturesAcrossNovanovaStudioEditions
+            ? websiteMessages[locale].editions.compareEnterpriseFeaturesAcrossAnimindStudioEditions
             : resolvedBrand.introduction || websiteMessages[locale].website.description,
         // PWA：仅生产构建注入 manifest（产物由 pnpm build 末尾的 generate-pwa.mjs 生成）
         ...(process.env.NODE_ENV === "production" ? { manifest: `${PWA_BASE_PATH}manifest.webmanifest` } : {}),

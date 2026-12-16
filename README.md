@@ -1,10 +1,10 @@
 <p align="right"><b>简体中文</b> · <a href="README.en.md">English</a></p>
 
 <p align="center">
-  <img src="logo/novanovastudio.png" width="112" alt="Novanova Studio Logo">
+  <img src="logo/animindstudio.png" width="112" alt="Animind Studio Logo">
 </p>
 
-<h1 align="center">Novanova Studio -> NanaiTV</h1>
+<h1 align="center">Animind Studio -> NanaiTV</h1>
 
 <p align="center">
   <strong>Agent 驱动的一站式 AI 视觉创作、无限画布与漫剧 / 短剧全流程开源平台</strong>
@@ -21,7 +21,7 @@
   <img src="https://img.shields.io/badge/Spring%20Boot-3.5-brightgreen.svg" alt="Spring Boot 3.5">
   <img src="https://img.shields.io/badge/Next.js-16-black.svg" alt="Next.js 16">
   <img src="https://img.shields.io/badge/Docker-Compose-2496ED.svg" alt="Docker Compose">
-  <a href="https://github.com/swayingleaves/novanova-studio"><img src="https://img.shields.io/github/stars/swayingleaves/novanova-studio?style=social" alt="GitHub Stars"></a>
+  <a href="https://github.com/swayingleaves/animind-studio"><img src="https://img.shields.io/github/stars/swayingleaves/animind-studio?style=social" alt="GitHub Stars"></a>
 </p>
 
 <p align="center">
@@ -38,16 +38,16 @@
 > - 官方高性价比渠道：`seedance` 系列最低 4 折官转 API（支持 30s 2.5 按条计费）、`minimax-h3` 高清最低 5 分钱/秒、`gpt-image-2.5 / 2.6` 最低 5 分钱/张。
 
 <p align="center">
-  <img src="github_images/homepage2-compressed.webp" alt="Novanova Studio 首页工作台截图">
+  <img src="github_images/homepage2-compressed.webp" alt="Animind Studio 首页工作台截图">
 </p>
 
 ---
 
-## 🎯 为什么选择 Novanova Studio？
+## 🎯 为什么选择 Animind Studio？
 
-市面上已经有很多 AI 绘图前端或 API 聚合套壳工具，但真正用于**连续创作**和**团队/商业化落地**时，往往会遇到上下文割裂、长任务丢状态、缺乏编排能力等问题。Novanova Studio 从工程架构和创作流两条主线解决这些痛点：
+市面上已经有很多 AI 绘图前端或 API 聚合套壳工具，但真正用于**连续创作**和**团队/商业化落地**时，往往会遇到上下文割裂、长任务丢状态、缺乏编排能力等问题。Animind Studio 从工程架构和创作流两条主线解决这些痛点：
 
-| 维度 | 传统 AI 工具 / 套壳前端 | Novanova Studio |
+| 维度 | 传统 AI 工具 / 套壳前端 | Animind Studio |
 | --- | --- | --- |
 | **创作形态** | 聊天框与单页表单割裂，出图后只能下载再上传 | **无限画布 + Agent 编排**：文字、参考图、3D 导演台、图片、视频在同一空间流转 |
 | **漫剧 / 短剧** | 手动复制提示词，角色与画风难以跨镜头保持一致 | **全流程工作台**：小说解析 → 剧本与世界观 → 角色/场景定妆 → 分镜与首尾帧衔接成片 |
@@ -68,7 +68,7 @@
       <sub>把提示词、参考图、生成结果和连线关系放到同一张画布，Agent 可直接读写节点并推进下一步生成</sub>
     </td>
     <td width="50%" align="center">
-      <img src="github_images/nova-s2.png" alt="Novanova Studio 多节点工作流">
+      <img src="github_images/nova-s2.png" alt="Animind Studio 多节点工作流">
       <br>
       <b>多模态节点流与风格化出图</b><br>
       <sub>支持引用历史节点、参考图编辑、多版本对比与一键沉淀进资产库，保持连续创作上下文</sub>
@@ -115,7 +115,7 @@
           <img src="github_images/sponsor/yyzs.png" alt="优云智算" width="220" />
         </td>
         <td align="left" width="67%">
-          <a href="https://www.compshare.cn/video-studio?ytag=GPU_YY_YX_git_novanova-studio">https://www.compshare.cn/video-studio?ytag=GPU_YY_YX_git_novanova-studio</a><br>
+          <a href="https://www.compshare.cn/video-studio?ytag=GPU_YY_YX_git_animind-studio">https://www.compshare.cn/video-studio?ytag=GPU_YY_YX_git_animind-studio</a><br>
           优云智算提供高性价比 H3 视频生成服务，涵盖文生视频、首尾帧及全能参考。支持最长 30s 视频、4K 画质，768P 仅 0.08 元/秒。支持 API 调用、企业高并发、自助开票。通过专属链接注册，即可领取免费赠送额度。
         </td>
       </tr>
@@ -130,7 +130,7 @@
             768P 低至0.01元/秒，1080P 低至0.016元/秒。 <br>
             支持直出30秒视频、API 兼容 OpenAI 协议、ComfyUI，比本地部署还便宜。  <br>
             【HappyWan】限时折扣：5.8折！ <br>
-            🎁 通过 [novanova-studio专属链接注册]( https://metaso.cn/minimax-h3/?s=novanova-studio )，即可领取赠送额度及专属优惠。 <br>
+            🎁 通过 [animind-studio专属链接注册]( https://metaso.cn/minimax-h3/?s=animind-studio )，即可领取赠送额度及专属优惠。 <br>
           </td>
         </tr>
         <tr>
@@ -138,15 +138,15 @@
             <img src="github_images/sponsor/hiapi.png" alt="HiAPI" width="220" />
           </td>
           <td align="left">
-            <a href="https://hiapi.ai/invite/nanai-tv?utm_source=github&utm_medium=sponsor&utm_campaign=novanova-studio">https://hiapi.ai</a><br>
+            <a href="https://hiapi.ai/invite/nanai-tv?utm_source=github&utm_medium=sponsor&utm_campaign=animind-studio">https://hiapi.ai</a><br>
             <b>HiAPI｜短剧全流程模型 API：一个 Key，低价出图 + 多模型全齐</b><br>
             <b>定妆/分镜出图</b>：Nano Banana 2.1 低至 &#36;0.011/张，另有 GPT Image 2.6、Seedream。<b>短剧视频模型</b>：Vidu、Kling 多图参考生视频，锁住跨镜头角色一致；OmniHuman、HeyGen 数字人对口型，直出对白镜头；Veo、Runway 扛起高质量关键镜头。按量付费、无月费，任务失败自动退额度。<br>
-            🎁 Novanova 用户专享：通过<a href="https://hiapi.ai/invite/nanai-tv?utm_source=github&utm_medium=sponsor&utm_campaign=novanova-studio">专属链接</a>注册送 200 积分，首充在官网最高 12% 加赠的基础上，再多送 5%。
+            🎁 Animind 用户专享：通过<a href="https://hiapi.ai/invite/nanai-tv?utm_source=github&utm_medium=sponsor&utm_campaign=animind-studio">专属链接</a>注册送 200 积分，首充在官网最高 12% 加赠的基础上，再多送 5%。
           </td>
         </tr>
         <tr>
           <td align="center" width="33%">
-            <img src="logo/novanovastudio-108x108.png" alt="Novanova Studio" width="108" />
+            <img src="logo/animindstudio-108x108.png" alt="Animind Studio" width="108" />
           </td>
           <td align="left" width="67%">
             <a href="https://api.nanai.tv">https://api.nanai.tv</a><br>
@@ -252,8 +252,8 @@ flowchart LR
 
 ```bash
 # 1. 克隆仓库
-git clone https://github.com/swayingleaves/novanova-studio.git
-cd novanova-studio
+git clone https://github.com/swayingleaves/animind-studio.git
+cd animind-studio
 
 # 2. 复制环境变量并生成安全密钥（写入 APP_SECRET_KEY= 后）
 cp .env.example .env
@@ -330,10 +330,10 @@ Docker 部署会自动执行 Flyway 迁移：
         <img src="github_images/wechat_me.png" alt="作者微信二维码" width="200" />
       </td>
       <td align="center" width="33%">
-        <img src="github_images/wechat-group4.png" alt="Novanova Studio 交流群二维码" width="200" />
+        <img src="github_images/wechat-group4.png" alt="Animind Studio 交流群二维码" width="200" />
       </td>
       <td align="center" width="33%">
-        <img src="github_images/wx_3g.png" alt="Novanova Studio 交流群二维码2" width="200" />
+        <img src="github_images/wx_3g.png" alt="Animind Studio 交流群二维码2" width="200" />
       </td>
     </tr>
   </tbody>
@@ -347,10 +347,10 @@ Docker 部署会自动执行 Flyway 迁移：
 
 如果这个项目对你的创作或研发有所帮助，欢迎点一颗免费的 **Star** 支持我们持续迭代！
 
-<a href="https://www.star-history.com/?repos=swayingleaves%2Fnovanova-studio&type=date&legend=top-left">
+<a href="https://www.star-history.com/?repos=swayingleaves%2Fanimind-studio&type=date&legend=top-left">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=swayingleaves/novanova-studio&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=swayingleaves/novanova-studio&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=swayingleaves/novanova-studio&type=date&legend=top-left" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=swayingleaves/animind-studio&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=swayingleaves/animind-studio&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=swayingleaves/animind-studio&type=date&legend=top-left" />
  </picture>
 </a>

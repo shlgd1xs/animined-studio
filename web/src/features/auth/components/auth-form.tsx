@@ -25,7 +25,7 @@ type AuthFormFields = {
 type AuthStep = "credentials" | "email";
 
 const EMAIL_CODE_COOLDOWN_SECONDS = 60;
-const EMAIL_CODE_COOLDOWN_STORAGE_KEY = "novanova:auth:email_code_cooldown_until";
+const EMAIL_CODE_COOLDOWN_STORAGE_KEY = "animind:auth:email_code_cooldown_until";
 
 /** 账号不存在时后端返回的系统消息键，用来把界面翻到邮箱验证。 */
 const ACCOUNT_NOT_FOUND_MESSAGE_KEY = "business.accountNotFound";

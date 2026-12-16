@@ -344,7 +344,7 @@ export function EmailCampaignManagement() {
                         </Form.Item>
                         <Form.Item name="fromName" label="发件人名称" extra="收件人看到的发件人显示名称，留空则只显示发件人邮箱。"
                             rules={[{ validator: async (_, value: string) => { if (!value || !/[\r\n]/.test(value)) return; throw new Error("发件人名称不能包含换行"); } }]}>
-                            <Input maxLength={120} placeholder="例如 Novanova Studio" />
+                            <Input maxLength={120} placeholder="例如 Animind Studio" />
                         </Form.Item>
                         <Form.Item name="allowedSuffixes" label="允许注册的邮箱后缀" extra="多个后缀用英文逗号、中文逗号或换行分隔，支持 qq.com 或 @qq.com。留空或包含 * 表示不限制。已有账号登录和绑定不受影响。">
                             <Input.TextArea rows={4} maxLength={4000} showCount />

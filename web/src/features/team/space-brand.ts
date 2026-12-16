@@ -17,11 +17,11 @@ export type PlatformBrandSettings = {
 
 /** 平台默认品牌，团队和站点均未自定义时使用相应的默认图标与名称。 */
 export const platformBrand: SpaceBrand = {
-    name: "Novanova Studio",
-    logoUrl: "/logo/novanovastudio.svg",
-    iconUrl: "/logo/novanovastudio-108x108.png",
+    name: "Animind Studio",
+    logoUrl: "/logo/animindstudio.svg",
+    iconUrl: "/logo/animindstudio-108x108.png",
     introduction: "",
-    agentName: "Novanova Agent",
+    agentName: "Animind Agent",
     isTeam: false,
 };
 

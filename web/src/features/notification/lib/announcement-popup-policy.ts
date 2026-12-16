@@ -1,7 +1,7 @@
 import type { SystemNotification } from "@/services/api/server";
 
-const SESSION_DISMISSED_KEY_PREFIX = "novanova:announcement:session-dismissed:";
-const DAILY_SUPPRESSED_KEY_PREFIX = "novanova:announcement:daily-suppressed:";
+const SESSION_DISMISSED_KEY_PREFIX = "animind:announcement:session-dismissed:";
+const DAILY_SUPPRESSED_KEY_PREFIX = "animind:announcement:daily-suppressed:";
 
 /** 格式化本地自然日键（YYYY-MM-DD）。 */
 export function formatLocalDayKey(date: Date = new Date()): string {

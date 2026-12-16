@@ -1,0 +1,8 @@
+{
+  "name": "animind",
+  "version": "1.0.0",
+  "description": "Connect your AI Agent to Animind Studio for image generation, video creation, and cloud asset management.",
+  "author": {
+    "name": "Animind Studio"
+  }
+}

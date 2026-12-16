@@ -1,6 +1,6 @@
 {
-  "heroTitle": "NovaNova Plugin — Let Your Agent Create",
-  "heroSubtitle": "Connect Codex, Claude Code, Cursor, Antigravity, WorkBuddy, or OpenClaw to your NovaNova account over Remote MCP + OAuth 2.1 for image and video generation.",
+  "heroTitle": "Animind Plugin — Let Your Agent Create",
+  "heroSubtitle": "Connect Codex, Claude Code, Cursor, Antigravity, WorkBuddy, or OpenClaw to your Animind account over Remote MCP + OAuth 2.1 for image and video generation.",
   "endpointLabel": "MCP Endpoint",
   "copyEndpoint": "Copy URL",
   "stepOneBadge": "1",
@@ -14,7 +14,7 @@
   "creditBalance": "Available credits",
   "authMethodTitle": "Auth flow",
   "authMethodValue": "OAuth 2.1 (PKCE + Dynamic Client Registration)",
-  "capabilitiesHeading": "What NovaNova Plugin can do",
+  "capabilitiesHeading": "What Animind Plugin can do",
   "capModelsTitle": "Unified Model Routing",
   "capModelsDesc": "Discovers all enabled image and video models, pricing tiers, and mode constraints for text-to-image, image-to-image, and video.",
   "capAssetsTitle": "Reference & Asset Chaining",
@@ -23,7 +23,7 @@
   "capSyncDesc": "Polls generation tasks cleanly and records every run in your cloud history and credit ledger under source mcpPlugin.",
   "examplesHeading": "Example Agent Prompts",
   "exampleOneTitle": "Product Commercial Video",
-  "exampleOnePrompt": "Use NovaNova to generate a moody studio hero shot of minimalist wireless headphones, then animate it into a 5-second slow orbit product commercial.",
+  "exampleOnePrompt": "Use Animind to generate a moody studio hero shot of minimalist wireless headphones, then animate it into a 5-second slow orbit product commercial.",
   "exampleTwoTitle": "Consistent Multi-Shot Storyboard",
-  "exampleTwoPrompt": "Check NovaNova character references for a martial arts heroine, generate two matching keyframes in a bamboo forest at night, and render the transition video."
+  "exampleTwoPrompt": "Check Animind character references for a martial arts heroine, generate two matching keyframes in a bamboo forest at night, and render the transition video."
 }

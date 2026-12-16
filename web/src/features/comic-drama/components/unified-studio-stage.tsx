@@ -170,7 +170,7 @@ export function UnifiedStudioStage({
         minWidth: 320,
         maxWidth: 720,
         minMainWidth: splitRightMode ? 680 : 360,
-        storageKey: "novanova:comic-drama-nana-width",
+        storageKey: "animind:comic-drama-nana-width",
     });
     const [mentionedShotIds, setMentionedShotIds] = useState<string[]>([]);
 
