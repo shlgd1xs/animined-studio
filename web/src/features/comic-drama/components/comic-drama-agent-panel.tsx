@@ -1,0 +1,1023 @@
+"use client";
+
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { App, Button, Input, InputNumber, Popover, Select, Spin, Tooltip } from "antd";
+import { AtSign, Clapperboard, MessageSquarePlus, Sparkles, X } from "lucide-react";
+
+import { useTranslation } from "@/features/locale/use-translation";
+import { ModelPicker } from "@/features/settings/components/model-picker";
+import { useEffectiveConfig } from "@/features/settings/stores/use-config-store";
+import { updateAgentSessionSkills, type AgentTimelineItem } from "@/features/canvas/api/agent";
+import { AgentSkillChips, AgentSkillSelector, resolveSelectedSkillsByIds } from "@/features/skill-market/components/agent-skill-selector";
+import {
+    cancelComicDramaAgentChat,
+    chatComicDramaAgentStream,
+    getComicDramaAgentHistory,
+    resetComicDramaAgentSession,
+    submitComicDramaQuestionAnswers,
+    type ComicDramaShotDurationLevel,
+} from "@/services/api/comic-drama";
+import { listSkills, type SkillOption } from "@/services/api/server";
+import { AgentQuestionCard } from "@/shared/components/agent-question-card";
+import {
+    mergeTimelineItems,
+    partitionTimelineByAssistantMessage,
+    stripTrailingTimeline,
+    StudioAgentTimeline,
+} from "@/shared/components/studio-agent-timeline";
+import { useProjectAgentSSE } from "@/shared/hooks/use-project-agent-sse";
+import { StreamingReplyBubble } from "@/features/generation/components/streaming-reply-bubble";
+import {
+    NanaApprovalCard,
+    NanaChatBubble,
+    NanaComposerShell,
+    NanaHeaderStatus,
+    NanaTaskTimeline,
+    NanaThinkingRow,
+} from "@/shared/components/nana-agent-ui";
+import { TokenUsageBadge } from "@/shared/components/token-usage-badge";
+import { creditAmount } from "@/shared/lib/credit-amounts";
+import type { TokenUsageSummary } from "@/shared/lib/token-billing";
+import { refreshCreditWallets } from "@/features/credits/refresh-wallets";
+import {
+    useComicDramaStore,
+    type ComicDramaAgentEvent,
+    type ComicDramaSplitDraftPayload,
+} from "../stores/use-comic-drama-store";
+import type {
+    ComicDramaAgentActionSuggestion,
+    ComicDramaAgentAppliedEdit,
+    ComicDramaAgentHistoryMessage,
+    ComicDramaShot,
+} from "../types";
+
+type ParsedMessageMeta = {
+    appliedEdits?: ComicDramaAgentAppliedEdit[];
+    suggestions?: ComicDramaAgentActionSuggestion[];
+    tokenUsage?: TokenUsageSummary;
+    timeline?: AgentTimelineItem[];
+};
+
+function parseMeta(raw?: string | null): ParsedMessageMeta {
+    if (!raw) return {};
+    try {
+        const parsed = JSON.parse(raw) as ParsedMessageMeta;
+        return parsed && typeof parsed === "object" ? parsed : {};
+    } catch {
+        return {};
+    }
+}
+
+type ComicDramaAgentPanelProps = {
+    /** 当前全局选中的分集标识（具体分集ID或 all）。 */
+    episodeId: string;
+    /** 当前分集下的镜头列表。 */
+    episodeShots: ComicDramaShot[];
+    /** 当前选中的镜头ID。 */
+    selectedShotId: string | null;
+    /** 被外部通过「@AI」引用的镜头ID列表。 */
+    mentionedShotIds: string[];
+    /** 移除某个引用镜头芯片。 */
+    onRemoveMention: (shotId: string) => void;
+    /** 清空全部引用镜头芯片。 */
+    onClearMentions: () => void;
+    /** 引用当前选中镜头。 */
+    onAttachCurrentShot: () => void;
+    /** 点击助手建议的动作卡片（直接在对话内确认并执行）。 */
+    onExecuteSuggestion: (suggestion: ComicDramaAgentActionSuggestion) => Promise<boolean | void> | boolean | void;
+};
+
+/** 漫剧工作台右侧 Nana助手对话面板（与画布 Nana助手保持一致的视觉、任务卡片与弹簧对话动效）。 */
+export function ComicDramaAgentPanel({
+    episodeId,
+    episodeShots,
+    selectedShotId,
+    mentionedShotIds,
+    onRemoveMention,
+    onClearMentions,
+    onAttachCurrentShot,
+    onExecuteSuggestion,
+}: ComicDramaAgentPanelProps) {
+    const translate = useTranslation();
+    const assistantName = translate("comicDrama.nanaAgent");
+    const { message } = App.useApp();
+    const config = useEffectiveConfig();
+    const workspace = useComicDramaStore((state) => state.workspace);
+    const reloadWorkspace = useComicDramaStore((state) => state.reloadWorkspace);
+    const agentEvents = useComicDramaStore((state) => state.agentEvents);
+    const updateAgentEvent = useComicDramaStore((state) => state.updateAgentEvent);
+    const clearAgentEvents = useComicDramaStore((state) => state.clearAgentEvents);
+
+    const [messages, setMessages] = useState<ComicDramaAgentHistoryMessage[]>([]);
+    const [loadingHistory, setLoadingHistory] = useState(false);
+    const [sending, setSending] = useState(false);
+    const [animatingMsgId, setAnimatingMsgId] = useState<string | null>(null);
+    const [draft, setDraft] = useState("");
+    const [model, setModel] = useState("");
+    const [quickMenuOpen, setQuickMenuOpen] = useState(false);
+    const [sessionId, setSessionId] = useState("");
+    const [skillOptions, setSkillOptions] = useState<SkillOption[]>([]);
+    const [skillLoading, setSkillLoading] = useState(false);
+    const [persistedSkillIds, setPersistedSkillIds] = useState<number[]>([]);
+    const [selectedSkills, setSelectedSkills] = useState<SkillOption[]>([]);
+    const [historyTimeline, setHistoryTimeline] = useState<AgentTimelineItem[]>([]);
+    const [submittingQuestion, setSubmittingQuestion] = useState(false);
+    const [suggestionStates, setSuggestionStates] = useState<Record<string, "running" | "done">>({});
+    const scrollRef = useRef<HTMLDivElement>(null);
+    const workspaceDirtyRef = useRef(false);
+    const trailingHistoryTimelineRef = useRef<AgentTimelineItem[]>([]);
+    const resumingHistoryTurnRef = useRef(false);
+
+    const projectId = workspace?.projectId;
+
+    const {
+        isRunning: streamingRunning,
+        streamingText,
+        liveTimeline,
+        pendingQuestion,
+        setPendingQuestion,
+        bindSession,
+        runTurn,
+        resumeQuestion,
+        cancelTurn,
+    } = useProjectAgentSSE({
+        onToolResult: (_callId, ok, _msg, data) => {
+            if (ok && data?.workspaceChanged) {
+                workspaceDirtyRef.current = true;
+                void reloadWorkspace();
+            }
+            const charged = data?.chargedCredits !== undefined ? String(data.chargedCredits) : "";
+            if (ok && charged && creditAmount(charged).greaterThan(0)) {
+                void refreshCreditWallets().catch(() => undefined);
+                message.info(`本次任务已消耗 ${charged} 积分`);
+            }
+        },
+        onTaskComplete: ({ messageId, text, tokenUsage, timeline }) => {
+            const mergedTimeline = resumingHistoryTurnRef.current
+                ? mergeTimelineItems(trailingHistoryTimelineRef.current, timeline)
+                : timeline;
+            resumingHistoryTurnRef.current = false;
+            setHistoryTimeline((prev) => stripTrailingTimeline(prev));
+            const assistantId = messageId || `local_a_${Date.now()}`;
+            const meta = JSON.stringify({
+                tokenUsage: tokenUsage ?? undefined,
+                timeline: mergedTimeline,
+            });
+            setAnimatingMsgId(assistantId);
+            setMessages((prev) => [
+                ...prev,
+                {
+                    id: assistantId,
+                    role: "assistant",
+                    text: text || "已完成处理。",
+                    meta,
+                    createdAt: new Date().toISOString(),
+                },
+            ]);
+            if (tokenUsage && creditAmount(tokenUsage.consumedCredits || 0).greaterThan(0)) {
+                void refreshCreditWallets().catch(() => undefined);
+            }
+            if (workspaceDirtyRef.current) {
+                workspaceDirtyRef.current = false;
+                void reloadWorkspace();
+            }
+        },
+        onCanceled: (stoppedMsg, timeline) => {
+            const mergedTimeline = resumingHistoryTurnRef.current
+                ? mergeTimelineItems(trailingHistoryTimelineRef.current, timeline)
+                : timeline;
+            resumingHistoryTurnRef.current = false;
+            setHistoryTimeline((prev) => stripTrailingTimeline(prev));
+            setMessages((prev) => [
+                ...prev,
+                {
+                    id: `local_cancel_${Date.now()}`,
+                    role: "assistant",
+                    text: stoppedMsg || "已停止生成。",
+                    meta: JSON.stringify({ timeline: mergedTimeline }),
+                    createdAt: new Date().toISOString(),
+                },
+            ]);
+        },
+        onError: (err) => {
+            resumingHistoryTurnRef.current = false;
+            message.error(err || `${assistantName}执行失败`);
+        },
+    });
+
+    const isBusy = sending || streamingRunning;
+    const historyTimelineGroups = useMemo(
+        () => partitionTimelineByAssistantMessage(historyTimeline),
+        [historyTimeline],
+    );
+    trailingHistoryTimelineRef.current = historyTimelineGroups.trailing;
+
+    const refreshSkills = useCallback(async () => {
+        setSkillLoading(true);
+        try {
+            const result = await listSkills("general");
+            setSkillOptions(result.skills || []);
+        } catch {
+            // 保留已有列表
+        } finally {
+            setSkillLoading(false);
+        }
+    }, []);
+
+    useEffect(() => {
+        void refreshSkills();
+    }, [refreshSkills]);
+
+    useEffect(() => {
+        if (!persistedSkillIds.length || !skillOptions.length) return;
+        setSelectedSkills(resolveSelectedSkillsByIds(persistedSkillIds, skillOptions));
+        setPersistedSkillIds([]);
+    }, [persistedSkillIds, skillOptions]);
+
+    useEffect(() => {
+        if (!model && config.textModel) {
+            setModel(config.textModel);
+        }
+    }, [config.textModel, model]);
+
+    useEffect(() => {
+        if (!projectId) return;
+        let cancelled = false;
+        setLoadingHistory(true);
+        setAnimatingMsgId(null);
+        setSuggestionStates({});
+        getComicDramaAgentHistory(projectId)
+            .then((res) => {
+                if (cancelled) return;
+                const sid = res.sessionId || "";
+                setSessionId(sid);
+                bindSession(sid);
+                setMessages(res.messages || []);
+                setHistoryTimeline(res.timeline || []);
+                setPendingQuestion(res.suspendedQuestion?.questions?.length ? res.suspendedQuestion : null);
+                setPersistedSkillIds(res.skillIds || []);
+                if (!(res.skillIds || []).length) setSelectedSkills([]);
+            })
+            .catch(() => {
+                if (!cancelled) {
+                    setSessionId("");
+                    bindSession("");
+                    setMessages([]);
+                    setHistoryTimeline([]);
+                    setSelectedSkills([]);
+                }
+            })
+            .finally(() => {
+                if (!cancelled) setLoadingHistory(false);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [projectId, bindSession, setPendingQuestion]);
+
+    const scrollToBottom = useCallback(() => {
+        const container = scrollRef.current;
+        if (container) {
+            container.scrollTop = container.scrollHeight;
+        }
+    }, []);
+
+    const visibleEvents = useMemo(
+        () => agentEvents.filter((item) => item.status !== "dismissed"),
+        [agentEvents],
+    );
+    const hasRunningEvent = visibleEvents.some((item) => item.status === "running" || item.kind === "running");
+
+    // 历史加载完成后，把尚未锚定的内联卡片绑定到当前末尾消息，避免后续新发消息反而排到旧卡片前面
+    useEffect(() => {
+        if (loadingHistory) return;
+        const unanchored = agentEvents.filter((item) => item.afterMessageId === undefined);
+        if (unanchored.length === 0) return;
+        const anchorId = messages.length > 0 ? messages[messages.length - 1].id : null;
+        for (const item of unanchored) {
+            updateAgentEvent(item.id, { afterMessageId: anchorId });
+        }
+    }, [loadingHistory, agentEvents, messages, updateAgentEvent]);
+
+    const groupedEvents = useMemo(() => {
+        const leading: ComicDramaAgentEvent[] = [];
+        const byMessageId = new Map<string, ComicDramaAgentEvent[]>();
+        const trailing: ComicDramaAgentEvent[] = [];
+        const messageIds = new Set(messages.map((item) => item.id));
+        const attachAfter = (messageId: string, event: ComicDramaAgentEvent) => {
+            const list = byMessageId.get(messageId);
+            if (list) list.push(event);
+            else byMessageId.set(messageId, [event]);
+        };
+        for (const event of visibleEvents) {
+            if (event.afterMessageId === null) {
+                leading.push(event);
+                continue;
+            }
+            if (event.afterMessageId && messageIds.has(event.afterMessageId)) {
+                attachAfter(event.afterMessageId, event);
+                continue;
+            }
+            if (event.afterMessageId && messages.length > 0) {
+                let matchedId: string | null = null;
+                for (const msg of messages) {
+                    const ts = msg.createdAt ? Date.parse(msg.createdAt) : Number.NaN;
+                    if (Number.isFinite(ts) && ts <= event.createdAt) {
+                        matchedId = msg.id;
+                    }
+                }
+                if (matchedId) {
+                    attachAfter(matchedId, event);
+                    continue;
+                }
+            }
+            trailing.push(event);
+        }
+        return { leading, byMessageId, trailing };
+    }, [messages, visibleEvents]);
+
+    useEffect(() => {
+        scrollToBottom();
+    }, [messages, visibleEvents, isBusy, streamingText, liveTimeline, pendingQuestion, scrollToBottom]);
+
+    const selectedShot = useMemo(
+        () => episodeShots.find((shot) => shot.id === selectedShotId) || null,
+        [episodeShots, selectedShotId],
+    );
+
+    const episodeTitle = useMemo(() => {
+        if (!workspace || !episodeId || episodeId === "all") return "全部分集";
+        const ep = workspace.scriptProject.episodes.find((item) => item.id === episodeId);
+        return ep ? `第${ep.episodeNumber}集${ep.title ? ` · ${ep.title}` : ""}` : "当前分集";
+    }, [workspace, episodeId]);
+
+    const quickPrompts = useMemo(() => {
+        if (episodeShots.length === 0) {
+            return [
+                "帮我诊断这一集剧本，规划分镜节奏并建议出集方案",
+                "按紧凑爽感短剧节奏，帮我拆分本集镜头",
+            ];
+        }
+        const items: string[] = [];
+        if (selectedShot) {
+            items.push(`优化镜头 #${selectedShot.shotNumber} 的最终视频提示词，强化电影质感`);
+            items.push(`把镜头 #${selectedShot.shotNumber} 的画面和对白改得更有戏剧张力`);
+        }
+        items.push("诊断本集还缺哪些资产、提示词和视频，给出一键补齐建议");
+        return items.slice(0, 3);
+    }, [episodeShots.length, selectedShot]);
+
+    // 按分类估算当前漫剧助手的上下文 Token 占用（32K 窗口，与服务端实际注入上下文对齐）。
+    const contextUsage = useMemo(() => {
+        const systemTokens = 560;
+        const shotTokens = Math.round((episodeShots.length * 220) / 2);
+        const mentionTokens = Math.round((mentionedShotIds.length * 160) / 2);
+        const historyTokens = Math.round(messages.slice(-12).reduce((sum, item) => sum + Math.min(item.text.length, 800), 0) / 2);
+        return {
+            maxTokens: 32000,
+            segments: [
+                { key: "system", label: "系统提示词", color: "#6366f1", tokens: systemTokens },
+                { key: "shots", label: "当前分集分镜", color: "#10b981", tokens: shotTokens },
+                { key: "messages", label: "对话消息", color: "#f59e0b", tokens: historyTokens },
+                { key: "mentions", label: "@ 引用镜头", color: "#8b5cf6", tokens: mentionTokens },
+            ],
+        };
+    }, [episodeShots.length, mentionedShotIds.length, messages]);
+
+    const handleSend = async (overrideText?: string) => {
+        if (!projectId || isBusy) return;
+        const text = (typeof overrideText === "string" ? overrideText : draft).trim();
+        if (!text) return;
+        if (typeof overrideText !== "string") setDraft("");
+        setQuickMenuOpen(false);
+        setPendingQuestion(null);
+        workspaceDirtyRef.current = false;
+        resumingHistoryTurnRef.current = false;
+        setHistoryTimeline((prev) => stripTrailingTimeline(prev));
+
+        const optimisticUser: ComicDramaAgentHistoryMessage = {
+            id: `local_u_${Date.now()}`,
+            role: "user",
+            text,
+            createdAt: new Date().toISOString(),
+        };
+        setMessages((prev) => [...prev, optimisticUser]);
+        const currentMentions = [...mentionedShotIds];
+        onClearMentions();
+        setSending(true);
+        try {
+            const started = await runTurn(() =>
+                chatComicDramaAgentStream({
+                    projectId,
+                    episodeId: episodeId === "all" ? undefined : episodeId,
+                    selectedShotId: selectedShotId || undefined,
+                    mentionedShotIds: currentMentions.length > 0 ? currentMentions : undefined,
+                    message: text,
+                    model: model || config.textModel || undefined,
+                    skillIds: selectedSkills.map((item) => item.id),
+                }),
+            );
+            if (started?.sessionId) {
+                setSessionId(started.sessionId);
+            }
+        } catch (error) {
+            message.error(error instanceof Error ? error.message : `${assistantName}请求失败`);
+        } finally {
+            setSending(false);
+        }
+    };
+
+    const handleSubmitQuestionAnswers = async (
+        answers: Array<{ questionId: string; selectedValues: string[]; customText?: string }>,
+        skipped: boolean,
+    ) => {
+        if (!projectId || !sessionId || !pendingQuestion || submittingQuestion) return;
+        resumingHistoryTurnRef.current = trailingHistoryTimelineRef.current.length > 0;
+        setSubmittingQuestion(true);
+        try {
+            await resumeQuestion(() =>
+                submitComicDramaQuestionAnswers({
+                    projectId,
+                    sessionId,
+                    callId: pendingQuestion.callId,
+                    skipped,
+                    answers,
+                    episodeId: episodeId === "all" ? undefined : episodeId,
+                    selectedShotId: selectedShotId || undefined,
+                    mentionedShotIds: mentionedShotIds.length > 0 ? mentionedShotIds : undefined,
+                    model: model || config.textModel || undefined,
+                    skillIds: selectedSkills.map((item) => item.id),
+                }),
+            );
+        } catch (error) {
+            resumingHistoryTurnRef.current = false;
+            message.error(error instanceof Error ? error.message : `${assistantName}恢复执行失败`);
+        } finally {
+            setSubmittingQuestion(false);
+        }
+    };
+
+    const handleReset = async () => {
+        if (!projectId || isBusy) return;
+        try {
+            const reset = await resetComicDramaAgentSession(projectId);
+            const sid = reset.sessionId || "";
+            setSessionId(sid);
+            bindSession(sid);
+            setMessages([]);
+            resumingHistoryTurnRef.current = false;
+            setHistoryTimeline([]);
+            setSelectedSkills([]);
+            setPersistedSkillIds([]);
+            setAnimatingMsgId(null);
+            setSuggestionStates({});
+            clearAgentEvents();
+            onClearMentions();
+            message.success(`已开启新的${assistantName}对话`);
+        } catch (error) {
+            message.error(error instanceof Error ? error.message : "重置会话失败");
+        }
+    };
+
+    const handleConfirmSuggestion = async (key: string, suggestion: ComicDramaAgentActionSuggestion) => {
+        if (suggestionStates[key] === "running" || suggestionStates[key] === "done") return;
+        setSuggestionStates((prev) => ({ ...prev, [key]: "running" }));
+        try {
+            const result = await onExecuteSuggestion(suggestion);
+            setSuggestionStates((prev) => {
+                if (result === false) {
+                    const next = { ...prev };
+                    delete next[key];
+                    return next;
+                }
+                return { ...prev, [key]: "done" };
+            });
+        } catch {
+            setSuggestionStates((prev) => {
+                const next = { ...prev };
+                delete next[key];
+                return next;
+            });
+        }
+    };
+
+    return (
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-[var(--studio-panel-solid)]">
+            {/* 精简状态栏（与画布 Nana助手标题栏风格一致） */}
+            <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--studio-line)] px-3.5 py-2 text-xs">
+                <div className="flex min-w-0 items-center gap-1.5 text-[var(--studio-muted)]">
+                    <span className="grid size-5 shrink-0 place-items-center rounded-md bg-[color-mix(in_srgb,var(--studio-ink)_8%,transparent)] text-[var(--studio-muted)]">
+                        <Clapperboard className="size-3" />
+                    </span>
+                    <span className="truncate font-medium text-[var(--studio-ink)]">{episodeTitle}</span>
+                    {selectedShot ? (
+                        <span className="shrink-0 text-[var(--studio-muted)]">· #{selectedShot.shotNumber}</span>
+                    ) : null}
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                    <NanaHeaderStatus active={isBusy || hasRunningEvent} />
+                    <Tooltip title={translate("canvas.newConversation")}>
+                        <button
+                            type="button"
+                            onClick={() => void handleReset()}
+                            disabled={isBusy}
+                            className="grid size-7 cursor-pointer place-items-center rounded-lg text-[var(--studio-muted)]! opacity-70 transition hover:bg-[var(--studio-surface-hover)] hover:text-[var(--studio-ink)]! hover:opacity-100 disabled:cursor-not-allowed disabled:opacity-30"
+                            aria-label={translate("canvas.newConversation")}
+                        >
+                            <MessageSquarePlus className="size-4" />
+                        </button>
+                    </Tooltip>
+                </div>
+            </div>
+
+            {/* 对话消息流 */}
+            <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+                <div className="flex flex-col gap-3">
+                    {loadingHistory ? (
+                        <div className="flex items-center justify-center py-12">
+                            <Spin size="small" />
+                        </div>
+                    ) : messages.length === 0 && visibleEvents.length === 0 && !isBusy && !pendingQuestion ? (
+                        <div className="space-y-4 py-6">
+                            <div className="text-center">
+                                <div className="text-sm font-medium text-[var(--studio-ink)]">{assistantName}已就绪</div>
+                                <p className="mt-1.5 text-xs leading-5 text-[var(--studio-muted)]">
+                                    可以直接让我修改镜头画面、景别、对白或最终视频提示词（改完立即生效）；涉及拆镜头、补资产图、批量生视频或一键出集时，我会输出确认任务卡片。
+                                </p>
+                            </div>
+                            <div className="space-y-1.5">
+                                {quickPrompts.map((prompt) => (
+                                    <button
+                                        key={prompt}
+                                        type="button"
+                                        disabled={isBusy}
+                                        onClick={() => void handleSend(prompt)}
+                                        className="block w-full cursor-pointer rounded-xl border border-[var(--studio-line)] bg-[color-mix(in_srgb,var(--studio-ink)_3%,var(--studio-panel-solid))] px-3 py-2 text-left text-xs! leading-5 text-[var(--studio-text)]! transition-colors hover:border-[var(--studio-primary-line)] hover:text-[var(--studio-ink)]! disabled:opacity-50"
+                                    >
+                                        {prompt}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    ) : (
+                        <>
+                        {groupedEvents.leading.map((event) => (
+                            <AgentInlineEventCard
+                                key={event.id}
+                                event={event}
+                                onUpdate={(patch) => updateAgentEvent(event.id, patch)}
+                            />
+                        ))}
+                        {messages.map((item) => {
+                            const attachedEvents = groupedEvents.byMessageId.get(item.id) || [];
+                            const renderAttached = () => attachedEvents.map((event) => (
+                                <AgentInlineEventCard
+                                    key={event.id}
+                                    event={event}
+                                    onUpdate={(patch) => updateAgentEvent(event.id, patch)}
+                                />
+                            ));
+                            if (item.role === "user") {
+                                return (
+                                    <Fragment key={item.id}>
+                                        <NanaChatBubble role="user" text={item.text} />
+                                        {renderAttached()}
+                                    </Fragment>
+                                );
+                            }
+                            const meta = parseMeta(item.meta);
+                            const edits = meta.appliedEdits || [];
+                            const suggestions = meta.suggestions || [];
+                            const roundTimeline = meta.timeline || historyTimelineGroups.byMessageId.get(item.id) || [];
+                            return (
+                                <Fragment key={item.id}>
+                                    <div className="space-y-2">
+                                        {roundTimeline.length > 0 ? <StudioAgentTimeline items={roundTimeline} /> : null}
+                                        {edits.length > 0 ? (
+                                            <NanaThinkingRow
+                                                title="执行步骤"
+                                                preview={`已修订 ${edits.length} 个镜头`}
+                                                steps={edits.map((edit) => ({
+                                                    id: `${edit.shotId}-${edit.shotNumber}`,
+                                                    label: `更新镜头 #${edit.shotNumber}：${edit.updatedFields.join("、")}`,
+                                                    status: "done",
+                                                }))}
+                                            />
+                                        ) : null}
+
+                                        <NanaChatBubble
+                                            role="assistant"
+                                            text={item.text}
+                                            animated={item.id === animatingMsgId}
+                                            onHeightChange={scrollToBottom}
+                                        />
+
+                                        {meta.tokenUsage ? <TokenUsageBadge usage={meta.tokenUsage} /> : null}
+
+                                        {edits.length > 0 ? (
+                                            <NanaTaskTimeline
+                                                title={`已自动生效 ${edits.length} 项镜头修订`}
+                                                status="done"
+                                                summary="已落库"
+                                                defaultExpanded={item.id === animatingMsgId}
+                                                items={edits.map((edit) => ({
+                                                    id: `${edit.shotId}-${edit.shotNumber}`,
+                                                    name: `镜头 #${edit.shotNumber}`,
+                                                    meta: edit.updatedFields.join("、"),
+                                                    status: "done",
+                                                    statusText: "已生效",
+                                                }))}
+                                            />
+                                        ) : null}
+
+                                        {suggestions.map((suggestion, index) => {
+                                            const key = `${item.id}:${index}`;
+                                            const status = suggestionStates[key];
+                                            const confirmLabel = suggestion.actionType === "exportVideo" ? "确认导出" : "确认生成";
+                                            return (
+                                                <NanaApprovalCard
+                                                    key={`${suggestion.actionType}-${index}`}
+                                                    title={`待确认操作 · ${suggestion.label}`}
+                                                    description={suggestion.description}
+                                                    variant={status === "done" ? "done" : "pending"}
+                                                    badge={status === "done" ? "已确认" : status === "running" ? "执行中" : undefined}
+                                                    actions={
+                                                        status === "done" ? undefined : (
+                                                            <Button
+                                                                size="small"
+                                                                type="primary"
+                                                                loading={status === "running"}
+                                                                disabled={status === "running"}
+                                                                onClick={() => void handleConfirmSuggestion(key, suggestion)}
+                                                            >
+                                                                {confirmLabel}
+                                                            </Button>
+                                                        )
+                                                    }
+                                                />
+                                            );
+                                        })}
+                                    </div>
+                                    {renderAttached()}
+                                </Fragment>
+                            );
+                        })}
+
+                        {groupedEvents.trailing.map((event) => (
+                            <AgentInlineEventCard
+                                key={event.id}
+                                event={event}
+                                onUpdate={(patch) => updateAgentEvent(event.id, patch)}
+                            />
+                        ))}
+                        {historyTimelineGroups.trailing.length > 0 && liveTimeline.length === 0 ? (
+                            <StudioAgentTimeline items={historyTimelineGroups.trailing} />
+                        ) : null}
+                        </>
+                    )}
+
+                    {liveTimeline.length > 0 ? <StudioAgentTimeline items={liveTimeline} active={streamingRunning} /> : null}
+
+                    {streamingText ? (
+                        <StreamingReplyBubble
+                            animated
+                            text={streamingText}
+                            thinking={false}
+                            onHeightChange={scrollToBottom}
+                        />
+                    ) : isBusy && liveTimeline.length === 0 ? (
+                        <NanaThinkingRow
+                            active
+                            showBubble
+                            preview={`分析 ${episodeTitle}${selectedShot ? ` · 镜头 #${selectedShot.shotNumber}` : ""} 上下文…`}
+                            thinkingLabel={translate("chat.thinking")}
+                        />
+                    ) : isBusy ? (
+                        <StreamingReplyBubble animated thinking text="" thinkingLabel={translate("chat.thinking")} />
+                    ) : null}
+
+                    {pendingQuestion ? (
+                        <AgentQuestionCard
+                            payload={pendingQuestion}
+                            submitting={submittingQuestion}
+                            onSubmit={(answers, skipped) => void handleSubmitQuestionAnswers(answers, skipped)}
+                        />
+                    ) : null}
+                </div>
+            </div>
+
+            {/* 底部圆角输入卡片（与画布 AgentChatComposer 结构一致） */}
+            <NanaComposerShell
+                value={draft}
+                disabled={isBusy}
+                sending={isBusy}
+                canSubmit={Boolean(draft.trim())}
+                placeholder={`告诉${assistantName}如何修改镜头、重写提示词或规划本集出片…（Enter 发送）`}
+                onChange={setDraft}
+                onSubmit={() => void handleSend()}
+                onStop={projectId && sessionId ? () => void cancelTurn((sid) => cancelComicDramaAgentChat(projectId, sid)) : undefined}
+                topBar={
+                    <>
+                        <span className="inline-flex max-w-[175px] items-center gap-1 rounded-md border border-[var(--studio-line)] bg-[color-mix(in_srgb,var(--studio-ink)_6%,transparent)] px-2 py-0.5 text-[11px] text-[var(--studio-ink)]">
+                            <Clapperboard className="size-3 shrink-0 opacity-70" />
+                            <span className="truncate">{episodeTitle}</span>
+                        </span>
+                        <button
+                            type="button"
+                            onClick={onAttachCurrentShot}
+                            disabled={!selectedShot}
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-dashed border-[var(--studio-line)] px-2 py-0.5 text-[11px]! text-[var(--studio-muted)]! transition-colors hover:border-[var(--studio-primary-line)] hover:text-[var(--studio-ink)]! disabled:cursor-not-allowed disabled:opacity-40"
+                            title={selectedShot ? `引用当前镜头 #${selectedShot.shotNumber}` : "请先在左侧选中一个镜头"}
+                        >
+                            <AtSign className="size-3 shrink-0 opacity-70" />
+                            <span>引用当前镜</span>
+                        </button>
+                        <AgentSkillChips
+                            selectedSkills={selectedSkills}
+                            onRemove={(id) => {
+                                const next = selectedSkills.filter((item) => item.id !== id);
+                                setSelectedSkills(next);
+                                if (sessionId) {
+                                    void updateAgentSessionSkills({ sessionId, skillIds: next.map((item) => item.id) }).catch(() => undefined);
+                                }
+                            }}
+                        />
+                        {mentionedShotIds.map((shotId) => {
+                            const shot = episodeShots.find((item) => item.id === shotId);
+                            if (!shot) return null;
+                            return (
+                                <span
+                                    key={shotId}
+                                    className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px]"
+                                    style={{
+                                        background: "color-mix(in srgb, #f59e0b 16%, transparent)",
+                                        color: "#f59e0b",
+                                    }}
+                                >
+                                    <span>@#{shot.shotNumber}</span>
+                                    <button
+                                        type="button"
+                                        onClick={() => onRemoveMention(shotId)}
+                                        className="cursor-pointer opacity-75 hover:opacity-100"
+                                        aria-label={`移除引用镜头 #${shot.shotNumber}`}
+                                    >
+                                        <X className="size-3" />
+                                    </button>
+                                </span>
+                            );
+                        })}
+                    </>
+                }
+                leftControls={
+                    <div className="flex items-center gap-1">
+                        <AgentSkillSelector
+                            skillOptions={skillOptions}
+                            selectedSkills={selectedSkills}
+                            loading={skillLoading}
+                            disabled={isBusy}
+                            defaultImportTargetType="general"
+                            onChange={(next) => {
+                                setSelectedSkills(next);
+                                if (sessionId) {
+                                    void updateAgentSessionSkills({ sessionId, skillIds: next.map((item) => item.id) }).catch(() => undefined);
+                                }
+                            }}
+                            onRefreshSkills={refreshSkills}
+                        />
+                        <Popover
+                        open={quickMenuOpen}
+                        onOpenChange={setQuickMenuOpen}
+                        trigger="click"
+                        placement="topLeft"
+                        content={
+                            <div className="w-72 space-y-1">
+                                <div className="mb-1 text-[11px] font-semibold text-[var(--studio-muted)]">快捷指令</div>
+                                {quickPrompts.map((prompt) => (
+                                    <button
+                                        key={prompt}
+                                        type="button"
+                                        onClick={() => void handleSend(prompt)}
+                                        className="block w-full cursor-pointer rounded-md px-2.5 py-1.5 text-left text-xs! leading-5 text-[var(--studio-ink)]! transition-colors hover:bg-[var(--studio-surface-hover)]"
+                                    >
+                                        {prompt}
+                                    </button>
+                                ))}
+                            </div>
+                        }
+                    >
+                        <Tooltip title="快捷指令">
+                            <button
+                                type="button"
+                                className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-full px-1.5 @[315px]:px-2 text-xs! text-[var(--studio-muted)]! opacity-85 transition hover:bg-[var(--studio-surface-hover)] hover:text-[var(--studio-ink)]! hover:opacity-100"
+                                aria-label="快捷指令"
+                            >
+                                <Sparkles className="size-3.5" />
+                                <span className="hidden @[315px]:inline">快捷</span>
+                            </button>
+                        </Tooltip>
+                    </Popover>
+                    </div>
+                }
+                contextUsage={contextUsage}
+                rightControls={
+                    <ModelPicker
+                        config={config}
+                        value={model}
+                        onChange={setModel}
+                        capability="text"
+                        showChannel={false}
+                        collapseToIconWhenNarrow
+                        placeholder={translate("canvas.selectTextModel")}
+                    />
+                }
+            />
+        </div>
+    );
+}
+
+/** 渲染 Nana助手对话流中的内联任务进度、缺项引导、费用确认与 AI 拆镜头参数确认卡片。 */
+function AgentInlineEventCard({
+    event,
+    onUpdate,
+}: {
+    event: ComicDramaAgentEvent;
+    onUpdate: (patch: Partial<ComicDramaAgentEvent>) => void;
+}) {
+    const config = useEffectiveConfig();
+    const { message } = App.useApp();
+    const [rhythm, setRhythm] = useState(event.splitDefaults?.rhythm || "紧凑利落");
+    const [shotDuration, setShotDuration] = useState<ComicDramaShotDurationLevel>(event.splitDefaults?.shotDuration || "medium");
+    const [shotCount, setShotCount] = useState<number | null>(event.splitDefaults?.shotCount ?? null);
+    const [focus, setFocus] = useState(event.splitDefaults?.focus || "");
+    const [splitModel, setSplitModel] = useState(event.splitDefaults?.model || config.textModel || "");
+
+    if (event.status === "running" || event.kind === "running") {
+        return (
+            <NanaThinkingRow
+                active
+                showBubble
+                title={event.title}
+                preview={event.description || "正在执行，请稍候…"}
+            />
+        );
+    }
+
+    if (event.kind === "splitConfig" && event.status === "pending") {
+        const submitSplit = () => {
+            if (!splitModel) {
+                message.warning("请先选择拆镜头使用的文本模型");
+                return;
+            }
+            const payload: ComicDramaSplitDraftPayload = {
+                episodeId: event.splitDefaults?.episodeId,
+                rhythm,
+                shotDuration,
+                shotCount,
+                focus,
+                model: splitModel,
+            };
+            void event.onConfirm?.(payload);
+        };
+
+        return (
+            <NanaApprovalCard
+                title={event.title}
+                description={event.description}
+                badge="待确认"
+                actions={
+                    <>
+                        <Button
+                            size="small"
+                            onClick={() => {
+                                event.onCancel?.();
+                                onUpdate({ status: "dismissed" });
+                            }}
+                        >
+                            {event.cancelLabel || "取消"}
+                        </Button>
+                        <Button size="small" type="primary" icon={<Sparkles className="size-3.5" />} onClick={submitSplit}>
+                            {event.confirmLabel || "确认拆镜头"}
+                        </Button>
+                    </>
+                }
+            >
+                <div className="space-y-2.5 pt-1">
+                    <div className="grid grid-cols-2 gap-2">
+                        <div>
+                            <label className="mb-1 block text-[11px] text-[var(--studio-muted)]">叙事节奏</label>
+                            <Select
+                                size="small"
+                                className="w-full"
+                                value={rhythm}
+                                onChange={setRhythm}
+                                options={[
+                                    { value: "紧凑利落", label: "紧凑利落" },
+                                    { value: "高潮反转", label: "高潮反转" },
+                                    { value: "舒缓写意", label: "舒缓写意" },
+                                    { value: "激烈打斗", label: "激烈打斗" },
+                                ]}
+                            />
+                        </div>
+                        <div>
+                            <label className="mb-1 block text-[11px] text-[var(--studio-muted)]">单镜时长</label>
+                            <Select
+                                size="small"
+                                className="w-full"
+                                value={shotDuration}
+                                onChange={setShotDuration}
+                                options={[
+                                    { value: "short", label: "简短 (~5s)" },
+                                    { value: "medium", label: "中等 (5~8s)" },
+                                    { value: "long", label: "较长 (10~15s)" },
+                                    { value: "extraLong", label: "超长 (固定 30s)" },
+                                ]}
+                            />
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                        <div>
+                            <label className="mb-1 block text-[11px] text-[var(--studio-muted)]">预计镜头数（可选）</label>
+                            <InputNumber
+                                size="small"
+                                min={1}
+                                max={100}
+                                className="w-full!"
+                                placeholder="留空自动判断"
+                                value={shotCount}
+                                onChange={(val) => setShotCount(val)}
+                            />
+                        </div>
+                        <div>
+                            <label className="mb-1 block text-[11px] text-[var(--studio-muted)]">拆分文本模型</label>
+                            <ModelPicker config={config} capability="text" value={splitModel} onChange={setSplitModel} fullWidth />
+                        </div>
+                    </div>
+                    <div>
+                        <label className="mb-1 block text-[11px] text-[var(--studio-muted)]">拆镜重点补充（可选）</label>
+                        <Input.TextArea
+                            rows={2}
+                            value={focus}
+                            onChange={(e) => setFocus(e.target.value)}
+                            placeholder="如：开场前 3 镜放大冲突特写、结尾留悬念停顿…"
+                        />
+                    </div>
+                </div>
+            </NanaApprovalCard>
+        );
+    }
+
+    const isDone = event.status === "done";
+    const isError = event.status === "error";
+
+    return (
+        <NanaApprovalCard
+            title={event.title}
+            tag={event.tag}
+            description={event.description}
+            variant={isDone ? "done" : "pending"}
+            badge={isDone ? "已处理" : isError ? "未完成" : event.kind === "missing" ? "待补充" : "待确认"}
+            actions={
+                !isDone && event.confirmLabel ? (
+                    <>
+                        {event.cancelLabel ? (
+                            <Button
+                                size="small"
+                                onClick={() => {
+                                    event.onCancel?.();
+                                    onUpdate({ status: "dismissed" });
+                                }}
+                            >
+                                {event.cancelLabel}
+                            </Button>
+                        ) : null}
+                        <Button
+                            size="small"
+                            type="primary"
+                            danger={event.danger}
+                            onClick={() => {
+                                if (event.kind === "missing") {
+                                    onUpdate({ status: "done" });
+                                }
+                                void event.onConfirm?.();
+                            }}
+                        >
+                            {event.confirmLabel}
+                        </Button>
+                    </>
+                ) : isDone && event.kind === "info" && event.confirmLabel && event.onConfirm ? (
+                    <Button size="small" type="primary" onClick={() => void event.onConfirm?.()}>
+                        {event.confirmLabel}
+                    </Button>
+                ) : undefined
+            }
+        >
+            {event.details && event.details.length > 0 ? (
+                <ul className="m-0 list-disc space-y-1 pl-4 text-xs text-[var(--studio-muted)]">
+                    {event.details.map((line, index) => (
+                        <li key={index}>{line}</li>
+                    ))}
+                </ul>
+            ) : null}
+        </NanaApprovalCard>
+    );
+}
